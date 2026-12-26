@@ -35,6 +35,17 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
     text.textContent = summary ?? '';
     time.className = 'quiet';
     time.dateTime = time.textContent = day;
+    if (release) {
+      const tag = document.createElement('span');
+      tag.className = 'release';
+      tag.dir = 'ltr';
+      tag.textContent = release;
+      const spoken = document.createElement('span');
+      spoken.className = 'sr';
+      spoken.textContent = `${form.dataset.release} `;
+      tag.prepend(spoken);
+      link.append(tag);
+    }
     if (provider) {
       const badge = document.createElement('span');
       badge.className = 'provider-badge';
@@ -46,17 +57,6 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
       name.textContent = provider.name;
       badge.append(img, name);
       link.append(badge);
-    }
-    if (release) {
-      const tag = document.createElement('span');
-      tag.className = 'release';
-      tag.dir = 'ltr';
-      tag.textContent = release;
-      const spoken = document.createElement('span');
-      spoken.className = 'sr';
-      spoken.textContent = `${form.dataset.release} `;
-      tag.prepend(spoken);
-      link.append(tag);
     }
     link.append(heading, text, time);
     li.append(link);

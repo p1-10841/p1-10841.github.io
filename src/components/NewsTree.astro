@@ -21,8 +21,9 @@ const spots = place(posts.map((post) => post.id));
     <div class:list={['row', 'leaf', right ? 'dx' : 'sx']} style={`--n:${lane.x / 160};--c:${lane.color};--dy:${down}px;--su:${up}px`}>
       <Branches lanes={alive}><b class="n w"></b></Branches>
       <article class="card" lang={lang} dir="ltr">
-        {lane.image && <p class="family quiet"><ThemeImage name={lane.image} />{lane.label}</p>}
-        <NewsEntry post={post} level={level} t={t} />
+        <NewsEntry post={post} level={level} t={t}>
+          {lane.image && <span class="family quiet"><ThemeImage name={lane.image} />{lane.label}</span>}
+        </NewsEntry>
       </article>
     </div>
   );

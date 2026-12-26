@@ -14,7 +14,7 @@ function httpURL(address) {
 export function isRelease(address) {
   const url = httpURL(address);
   if (!url) return false;
-  // Le note di rilascio stanno anche nel percorso, o nell'ancora del testo citato.
+  // Le note di rilascio si riconoscono da una parte qualunque del percorso.
   return url.pathname.split('/').some((part) => /^(releases|(.+-)?(release-notes|changelog))(\.(md|html?|txt))?$/i.test(part));
 }
 

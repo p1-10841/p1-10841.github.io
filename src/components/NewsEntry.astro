@@ -13,8 +13,9 @@ const release = isRelease(source) ? releaseNumber(source) || '◆' : '';
 const Heading = level === 3 ? 'h3' : 'h4';
 ---
 <a class="news-primary" href={source || detail} title={source ? t.newsOriginal : undefined}>
-  {provider && <ProviderBadge provider={provider} />}
   {release && <span class="release" dir="ltr"><span class="sr">{t.newsRelease} </span>{release}</span>}
+  <slot />
+  {provider && <ProviderBadge provider={provider} />}
   <Heading>{post.data.title}{source && <span class="news-external" aria-hidden="true"> ↗</span>}</Heading>
   {post.data.summary && <p>{post.data.summary}</p>}
 </a>

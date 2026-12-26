@@ -510,8 +510,8 @@ html:not(.js) .search { display: none; }
 .card .news-primary:hover, .news .news-primary:hover { text-decoration: none; }
 .news-primary:is(:hover, :focus-visible) :is(h3, h4) { text-decoration: underline; }
 .news > li { position: relative; }
-.found .release + h3 { padding-inline-end: 90px; }
-.release { position: absolute; top: 14px; right: 14px; padding: 1px 8px; border: 2px dashed var(--violet); color: var(--violet); font-size: 12px; font-weight: 700; line-height: 18px; }
+.release { float: right; max-width: 100%; margin: 14px 14px 4px 12px; padding: 1px 8px; overflow-wrap: anywhere; border: 2px dashed var(--violet); color: var(--violet); font-size: 12px; font-weight: 700; line-height: 18px; }
+.card .release { margin: -2px -6px 4px 12px; }
 .news-external { font-size: 0.8em; color: var(--quiet); }
 .news-detail { display: inline-block; margin-top: 6px; font-size: 13px; }
 .news-detail:before { content: '· '; }
@@ -550,7 +550,7 @@ summary .quiet { font-weight: 400; }
 .tree .leaf.dx > .card { grid-column: 3; }
 .tree .card::after { content: ""; position: absolute; top: 29px; left: calc(100% + 2px); width: calc(var(--lanes) * var(--n) - 2px); height: 4px; background: var(--c); }
 .tree .dx > .card::after { left: auto; right: calc(100% + 2px); width: calc(var(--lanes) * (1 - var(--n)) - 2px); }
-.family { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; }
+.family { display: inline-flex; align-items: center; gap: 8px; margin-block: 4px 8px; font-size: 13px; }
 .family .emblem { width: 32px; height: 32px; }
 .tree .roots { display: block; width: var(--lanes); height: 74px; margin: auto; overflow: visible; fill: none; stroke-width: 4; }
 .tree .roots path { vector-effect: non-scaling-stroke; }
@@ -595,6 +595,7 @@ summary .quiet { font-weight: 400; }
   .tree .leaf { grid-template-columns: var(--lanes) minmax(0, 1fr); margin-top: 0; padding-inline: 0 12px; }
   .tree .leaf > .branches { grid-area: 1 / 1; }
   .tree .leaf > .card { grid-column: 2; margin-inline-start: 12px; padding: 14px; }
+  .card .release { margin: 0 0 4px 12px; }
   .tree .leaf > .card::after { left: auto; right: calc(100% + 2px); width: calc(var(--lanes) * (1 - var(--n)) + 10px); }
   .tree .day summary { padding-inline: calc(var(--lanes) + 12px) 12px; }
   .tree .day summary::before { inset-inline: calc(var(--lanes) + 12px) 12px; }
