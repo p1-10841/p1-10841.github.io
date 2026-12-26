@@ -20,8 +20,8 @@ export function isRelease(address) {
 
 /** Il numero di versione di un rilascio, dal tag nell'indirizzo; altrimenti vuoto. */
 export function releaseNumber(address) {
-  const tag = httpURL(address)?.pathname.match(/\/releases\/tag\/([^/]+)/)?.[1] ?? '';
-  return tag.replace(/%[\da-f]{2}/gi, ' ').match(/\d+(\.\d+)+(-[0-9A-Za-z.]+)?$/)?.[0] ?? '';
+  const tag = httpURL(address)?.pathname.match(/\/releases\/tag\/(.+?)\/?$/)?.[1] ?? '';
+  return tag.split(/[/@]|%2f|%40/i).at(-1).match(/\d+(\.\d+)+[0-9A-Za-z.-]*/)?.[0] ?? '';
 }
 
 function sourceOf(address) {
