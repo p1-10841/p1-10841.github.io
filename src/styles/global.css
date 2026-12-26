@@ -524,6 +524,9 @@ html:not(.js) .search { display: none; }
 .news p, .card p { margin-top: 4px; }
 .card { position: relative; padding: 16px 20px 18px; border: 2px solid var(--edge); background: var(--shade); }
 .body > .card { max-width: none; }
+/* Nelle newsletter la testa prende tutta la larghezza, anche la colonna della linea. */
+.tree .top > .body { grid-column: 1 / -1; }
+.tree .top > .body > * { max-width: none; }
 .card > * { max-width: 78ch; }
 .card a, .news a { text-decoration: none; }
 .card a:hover, .news a:hover { text-decoration: underline; }
