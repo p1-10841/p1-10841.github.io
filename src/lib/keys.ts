@@ -40,7 +40,7 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
   function power(value: boolean) {
     on = value;
     if (toggle) toggle.checked = on;
-    document.documentElement.classList.toggle('nokeys', !on); // senza tasti, niente suggerimenti
+    document.documentElement.classList.toggle('keyson', on); // i suggerimenti compaiono solo a tasti attivi
     try { if (on) localStorage.removeItem('keys'); else localStorage.setItem('keys', 'off'); } catch { /* vale per questa pagina */ }
     wait('');
   }
@@ -93,6 +93,7 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
       ...[...document.querySelectorAll<HTMLAnchorElement>('.menu li a')].map((link) => ({ title: link.textContent!, run: () => link.click() })),
       { title: 'set background=dark', text: 'theme colorscheme', run: theme('dark') },
       { title: 'set background=light', text: 'theme colorscheme', run: theme('light') },
+      { title: 'lang', text: 'l language', run: () => click('.pick') },
       ...[...document.querySelectorAll<HTMLAnchorElement>('.languages li a')].map((link) => ({
         title: `lang ${link.querySelector('b')!.textContent}`, text: link.lang, run: () => link.click(),
       })),
@@ -105,6 +106,8 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
   function draw() {
     const query = input!.value.trim();
     found = query ? search(commands, query) as Command[] : commands.map(({ entry }) => entry as Command);
+    // «:l» e «:lang» aprono l'elenco delle lingue, anche se altre voci somigliano.
+    if (/^l(ang)?$/i.test(query)) found = [commands.map(({ entry }) => entry as Command).find(({ title }) => title === 'lang')!, ...found.filter(({ title }) => title !== 'lang')];
     chosen = Math.min(chosen, Math.max(0, found.length - 1));
     list!.replaceChildren(...found.map(({ title, run }, i) => {
       const item = document.createElement('li');
