@@ -112,7 +112,7 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
   }
   function draw() {
     const query = input!.value.trim();
-    found = query ? search(commands, query) as Command[] : commands.map(({ entry }) => entry as Command);
+    found = query ? search(commands, query) as Command[] : commands.map(({ entry }: { entry: unknown }) => entry as Command);
     // Chi scrive il nome intero di un comando lo trova per primo, anche se altre voci somigliano; «l» vale «lang».
     const name = query.toLowerCase() === 'l' ? 'lang' : query.toLowerCase();
     const all: Command[] = commands.map(({ entry }: { entry: unknown }) => entry as Command);

@@ -89,7 +89,7 @@ svg { display: block; shape-rendering: crispEdges; fill: currentColor; }
 .contacts a { display: flex; align-items: center; gap: 12px; min-height: 40px; text-decoration: none; }
 .contacts span { border-bottom: 2px solid currentColor; overflow-wrap: anywhere; }
 
-/* Riquadro dei contenuti. La timeline occupa la colonna a destra dove presente. */
+/* Riquadro dei contenuti. Nella pagina principale la timeline occupa la colonna a destra. */
 .det { position: relative; grid-area: 1 / 2 / 3; min-height: 0; padding: 0; overflow: auto; background: var(--paper); }
 .det:focus { outline: 0; }
 .flow { --rail: 211px; --trunk: 28px; --fish: 52px; --head: 72px; position: relative; }

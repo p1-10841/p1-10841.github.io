@@ -9,10 +9,10 @@ npm ci                  # dipendenze dal lockfile
 npm run dev             # http://localhost:4321, bozze visibili
 npm run build           # sito statico in dist/
 npm run preview         # serve dist/
-npm test                # prove dello script di Notion, della ricerca e dei tasti
+npm test                # prove automatiche
 ```
 
-Le prove automatiche coprono lo script di Notion, la ricerca nelle notizie e i tasti (`npm test`). Per il resto la prova è `npm run build`, poi la pagina guardata nel browser (computer e telefono, tema chiaro e scuro).
+Le prove automatiche coprono lo script di Notion, le fonti, la ricerca nelle notizie, la posizione delle carte e i tasti (`npm test`). Per il resto la prova è `npm run build`, poi la pagina guardata nel browser (computer e telefono, tema chiaro e scuro).
 
 ## Pubblicazione
 
@@ -37,7 +37,7 @@ Astro 5 statico, CSS semplice, nessun framework per l'interfaccia.
 | CV scaricabile: italiano per l'italiano e i dialetti, inglese per il resto | `public/CV-Mattia-Bruscia-IT.pdf`, `-EN.pdf` |
 | Nota sulla privacy | `src/pages/privacy.astro` |
 
-Script nel browser, in `src/lib/`: `page.ts` (indice, frecce, timeline), `fish.ts` (il pesce palla), `glitch.ts` (il nome e i titoli: un effetto diverso a ogni visita), `portrait.ts` (il ritratto che si spaventa), `gaze.ts` (il ritratto che segue il mouse, batte le palpebre, muove le sopracciglia, ogni tanto si addormenta e si agita quando il puntatore è vicino), `typing.ts` (la scrittura da terminale), `controls.ts` (tema, lingua, modulo), `news.ts` e `search.js` (la ricerca nelle notizie, che tollera errori di battitura), `keys.ts` e `keymap.js` (i tasti in stile Neovim: un tasto nuovo entra in `keymap.js`, con la sua prova, e nella guida `Keys.astro`). `rail.ts` disegna la timeline in build.
+Script nel browser, in `src/lib/`: `page.ts` (indice, frecce, timeline), `fish.ts` (il pesce palla), `glitch.ts` (il nome e i titoli: un effetto diverso a ogni visita), `portrait.ts` (il ritratto che si spaventa), `gaze.ts` (il ritratto che segue il mouse, batte le palpebre, muove le sopracciglia, ogni tanto si addormenta e si agita quando il puntatore è vicino), `typing.ts` (la scrittura da terminale), `controls.ts` (tema, lingua, modulo), `news.ts` e `search.js` (la ricerca nelle notizie, che tollera errori di battitura), `keys.ts` e `keymap.js` (i tasti in stile Neovim: un tasto nuovo entra in `keymap.js`, con la sua prova, e nella guida `Keys.astro`). `rail.ts` disegna in build la timeline della pagina principale.
 
 ## Regole
 
@@ -73,7 +73,7 @@ Nelle pagine dei temi la linea sta al centro, con un ramo per famiglia (`News.as
 - **Famiglie:** in Zero Day vengono dai «Temi» di Notion (`families` in `notion.json`; la prima senza `match` è quella di ripiego); in Magi System sono i fornitori.
 - **Etichette:** ogni etichetta ha la sua immagine a pixel in `themes.json` (scelta di Mattia). Un’etichetta nuova arriva con il suo disegno.
 - **Rilasci:** una notizia il cui link porta a un rilascio (`isRelease` in `src/lib/sources.mjs`) mostra in alto a destra il numero di versione, senza parole (`releaseNumber`); senza numero, un piccolo rombo.
-- **Rami:** ognuno nasce dal tronco nel giorno della sua prima notizia e sale fino a oggi. I giorni chiusi non hanno linea.
+- **Rami:** ognuno nasce dal tronco nel giorno della sua prima notizia e sale fino a oggi. I giorni chiusi non hanno linea, tranne quelli sopra un giorno aperto.
 
 ## Messaggi
 
