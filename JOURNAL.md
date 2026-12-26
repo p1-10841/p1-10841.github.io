@@ -41,3 +41,5 @@ Le notizie il cui link porta a una release, a note di rilascio o a un changelog 
 Quando il pesce palla attraversa la linea di una notizia parte un impulso fino alla carta, che ha una piccola distorsione nel riquadro e nel titolo.
 
 Pulsanti, barre del menu e altri comandi hanno piccoli glitch di natura diversa, a intervalli irregolari.
+
+Nella riga di comando ci sono anche `:home`, `:news`, `:cyber`, `:magi`, `:theme` e `:lang` (o `:l`).

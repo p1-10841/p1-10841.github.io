@@ -94,6 +94,13 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
       { title: 'set background=dark', text: 'theme colorscheme', run: theme('dark') },
       { title: 'set background=light', text: 'theme colorscheme', run: theme('light') },
       { title: 'lang', text: 'l language', run: () => click('.pick') },
+      // Scorciatoie con una parola: il primo ramo dell'indice è la pagina principale, il secondo gli approfondimenti.
+      ...([['home', 0], ['news', 1]] as const).map(([title, at]) => ({ title, run: () => document.querySelectorAll<HTMLAnchorElement>('.menu .branch')[at].click() })),
+      ...[['cyber', 'cybersecurity'], ['magi', 'magi-system']].flatMap(([title, page]) => {
+        const link = document.querySelector<HTMLAnchorElement>(`.menu li a[href$="/news/${page}/"]`);
+        return link ? [{ title, run: () => link.click() }] : [];
+      }),
+      { title: 'theme', text: 'colorscheme', run: () => click('.theme') },
       ...[...document.querySelectorAll<HTMLAnchorElement>('.languages li a')].map((link) => ({
         title: `lang ${link.querySelector('b')!.textContent}`, text: link.lang, run: () => link.click(),
       })),
@@ -106,8 +113,10 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
   function draw() {
     const query = input!.value.trim();
     found = query ? search(commands, query) as Command[] : commands.map(({ entry }) => entry as Command);
-    // «:l» e «:lang» aprono l'elenco delle lingue, anche se altre voci somigliano.
-    if (/^l(ang)?$/i.test(query)) found = [commands.map(({ entry }) => entry as Command).find(({ title }) => title === 'lang')!, ...found.filter(({ title }) => title !== 'lang')];
+    // Chi scrive il nome intero di un comando lo trova per primo, anche se altre voci somigliano; «l» vale «lang».
+    const name = query.toLowerCase() === 'l' ? 'lang' : query.toLowerCase();
+    const exact = commands.map(({ entry }) => entry as Command).find(({ title }) => title === name);
+    if (exact) found = [exact, ...found.filter(({ title }) => title !== name)];
     chosen = Math.min(chosen, Math.max(0, found.length - 1));
     list!.replaceChildren(...found.map(({ title, run }, i) => {
       const item = document.createElement('li');
