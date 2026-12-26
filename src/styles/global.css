@@ -520,6 +520,17 @@ html:not(.js) .search { display: none; }
 .news > li { position: relative; }
 .found .release + h3 { padding-inline-end: 90px; }
 .release { position: absolute; top: 14px; right: 14px; padding: 1px 8px; border: 2px dashed var(--violet); color: var(--violet); font-size: 12px; font-weight: 700; line-height: 18px; }
+.news-more { border: 0; margin-top: 8px; }
+.news-more > summary { justify-content: center; min-height: 32px; color: var(--quiet); }
+.news-more > summary span { font-size: 28px; line-height: 1; }
+.news-more[open] > summary span { transform: rotate(180deg); }
+.news-body { overflow-wrap: anywhere; }
+.news-body > * { margin-top: 8px; }
+.news-body :is(h2, h3) { margin-top: 14px; font-size: 15px; }
+.news-body :is(ul, ol) { padding-inline-start: 20px; }
+.news-body img { max-width: 100%; height: auto; }
+.news-body pre { padding: 10px; overflow: auto; }
+.card .news-body a, .news .news-body a { text-decoration: underline; }
 .news-external { font-size: 0.8em; color: var(--quiet); }
 .news-detail { display: inline-block; margin-top: 6px; font-size: 13px; }
 .news-detail:before { content: '· '; }
@@ -586,13 +597,13 @@ details .news { margin: 4px 0 24px; }
 .family .emblem { width: 32px; height: 32px; }
 .tree .roots { display: block; width: var(--lanes); height: 74px; margin: auto; overflow: visible; fill: none; stroke-width: 4; }
 .tree .roots path { vector-effect: non-scaling-stroke; }
-.tree .day details { border: 0; }
-.tree .day summary { position: relative; justify-content: space-between; min-height: 52px; padding-inline: max(24px, calc(50% - 310px)); background: none; }
-.tree .day summary time { padding-block: 12px; }
-.tree .day summary .branches { position: absolute; top: 0; bottom: 0; left: calc(50% - var(--lanes) / 2); width: var(--lanes); }
-.tree .day summary::before { content: ""; position: absolute; top: 0; inset-inline: max(24px, calc(50% - 310px)); border-top: 2px solid var(--edge); }
-.tree .day summary:hover time { text-decoration: underline; }
-.tree .day details[open] summary time { color: var(--violet); }
+.tree .day > details { border: 0; }
+.tree .day > details > summary { position: relative; justify-content: space-between; min-height: 52px; padding-inline: max(24px, calc(50% - 310px)); background: none; }
+.tree .day > details > summary time { padding-block: 12px; }
+.tree .day > details > summary .branches { position: absolute; top: 0; bottom: 0; left: calc(50% - var(--lanes) / 2); width: var(--lanes); }
+.tree .day > details > summary::before { content: ""; position: absolute; top: 0; inset-inline: max(24px, calc(50% - 310px)); border-top: 2px solid var(--edge); }
+.tree .day > details > summary:hover time { text-decoration: underline; }
+.tree .day > details[open] > summary time { color: var(--violet); }
 /* Giorni chiusi: niente linea. Arriva fin dove ne apri uno, passando anche per quelli chiusi sopra. */
 .tree .day:not(:has(details[open])):not(:has(~ .day details[open])) summary .branches { display: none; }
 /* Il pesce passa su una riga: un impulso corre dal tronco alla notizia, che si scompone un attimo. */
@@ -628,9 +639,9 @@ details .news { margin: 4px 0 24px; }
   .tree .leaf > .branches { grid-area: 1 / 1; }
   .tree .leaf > .card { grid-column: 2; margin-inline-start: 12px; padding: 14px; }
   .tree .leaf > .card::after { left: auto; right: calc(100% + 2px); width: calc(var(--lanes) * (1 - var(--n)) + 10px); }
-  .tree .day summary { padding-inline: calc(var(--lanes) + 12px) 12px; }
-  .tree .day summary::before { inset-inline: calc(var(--lanes) + 12px) 12px; }
-  .tree .day summary .branches { left: 0; }
+  .tree .day > details > summary { padding-inline: calc(var(--lanes) + 12px) 12px; }
+  .tree .day > details > summary::before { inset-inline: calc(var(--lanes) + 12px) 12px; }
+  .tree .day > details > summary .branches { left: 0; }
 }
 
 /* Schermi bassi: la colonna di sinistra si stringe. */

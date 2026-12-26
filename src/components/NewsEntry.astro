@@ -1,4 +1,5 @@
 ---
+import { render } from 'astro:content';
 import { newsSource, sectionOf, type Post } from '../lib/posts';
 import type { Copy } from '../lib/languages';
 import ProviderBadge from './ProviderBadge.astro';
@@ -11,6 +12,7 @@ const source = newsSource(post);
 // Un rilascio senza numero ha comunque un segno.
 const release = isRelease(source) ? releaseNumber(source, post.data.title) || '◆' : '';
 const Heading = level === 3 ? 'h3' : 'h4';
+const { Content } = await render(post);
 ---
 <a class="news-primary" href={source || detail} title={source ? t.newsOriginal : undefined}>
   {provider && <ProviderBadge provider={provider} />}
@@ -18,4 +20,9 @@ const Heading = level === 3 ? 'h3' : 'h4';
   <Heading>{post.data.title}{source && <span class="news-external" aria-hidden="true"> ↗</span>}</Heading>
   {post.data.summary && <p>{post.data.summary}</p>}
 </a>
-{source && <a class="news-detail quiet" href={detail}>{t.newsDetails}</a>}
+{source && (
+  <details class="news-more">
+    <summary aria-label={t.newsDetails} title={t.newsDetails}><span aria-hidden="true">▾</span></summary>
+    <div class="news-body"><Content /></div>
+  </details>
+)}

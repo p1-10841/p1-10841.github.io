@@ -55,7 +55,7 @@ if (stage) {
 const self = new Portrait(document.querySelector<SVGElement>('.io')!, calm);
 const gaze = new Gaze(document.querySelector<SVGElement>('.io')!, calm);
 const glitch = new Glitch(calm);
-scatter('.menu a, .nets a, .keys button, .keys a, .det summary, .news-detail', calm);
+scatter('.menu a, .nets a, .keys button, .keys a, .det summary, .news-detail, .news-more > summary', calm);
 new Glitch(calm).always(document.querySelector<HTMLElement>('.id .ink')!);
 write([...document.querySelectorAll<HTMLElement>('.typed')], calm);
 document.querySelectorAll<HTMLImageElement>('.newsletter-cover img').forEach((image) => new Glitch(calm).flicker(image));
