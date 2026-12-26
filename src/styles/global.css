@@ -71,7 +71,7 @@ svg { display: block; shape-rendering: crispEdges; fill: currentColor; }
 .role { margin-top: 86px; padding-bottom: 8px; font-weight: 700; }
 .io { position: absolute; right: 0; bottom: 0; width: 156px; }
 
-.menu { padding: 8px 0; overflow: auto; }
+.menu { padding: 8px 0; overflow: hidden auto; }
 .menu a, .group > span { display: block; padding-block: 4px; padding-inline: 36px 20px; text-decoration: none; }
 .menu .branch { padding-inline-start: 20px; font-weight: 700; color: var(--violet); }
 .area + .area { margin-top: 10px; padding-top: 10px; border-top: 2px solid var(--edge); }
@@ -630,6 +630,8 @@ summary .quiet { font-weight: 400; }
   .area:not(.on) > ul { display: none; }
   .area > ul { grid-area: 2 / 1 / auto / 3; border-top: 2px solid var(--edge); background: var(--paper); }
   .menu ul { display: flex; overflow-x: auto; }
+  /* Il disturbo di una voce non deve far comparire le barre di scorrimento. */
+  .menu li { overflow: clip; }
   .menu .group { display: flex; }
   .menu li a, .group > span { padding: 10px 14px; white-space: nowrap; }
   .group > span { padding-right: 4px; color: var(--quiet); }
