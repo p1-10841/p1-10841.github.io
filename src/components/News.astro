@@ -8,7 +8,7 @@ import ThemeImage from './ThemeImage.astro';
 import NewsSearch from './NewsSearch.astro';
 import SourceRegistry from './SourceRegistry.astro';
 import { copy, dayName, type Code } from '../lib/languages';
-import { byDay, dayOf, sectionOf, sections, type Post, type Topic } from '../lib/posts';
+import { byDay, dayOf, familiesOf, sectionOf, type Post, type Topic } from '../lib/posts';
 import { kindOf } from '../lib/sources.mjs';
 import { lanes } from '../lib/tree';
 import puffer from '../assets/puffer.svg?raw';
@@ -28,10 +28,8 @@ const about = (t.newsAbout as Record<string, string>)[section.topic];
 const aboutParts = about?.split(new RegExp(`(${section.providers.map(({ name }) => name).join('|') || '(?!)'})`))
   .map((text) => ({ text, logo: section.providers.find(({ name }) => name === text)?.image }));
 const [today, ...before] = byDay(posts);
-// Le famiglie: quelle della sezione, ricavate dai temi, altrimenti una per ogni fonte del tema.
-const families = section.families
-  ?? sections.filter(({ slug }) => section.slugs.includes(slug)).map(({ slug, title, provider }) => ({ key: slug, label: provider?.name ?? title }));
-const keyOf = (post: Post) => kindOf(sectionOf(post), post.data.family, families)!;
+const families = familiesOf(section);
+const keyOf = (post: Post) => kindOf(sectionOf(post), post.data.family, families);
 const branches = lanes(families, posts.map((post) => ({ key: keyOf(post), day: dayOf(post) })));
 ---
 <Shell title={`${section.title}, Mattia Bruscia`} description={`${t.news}: ${section.topicName}`} code={code} sub={`news/${section.topic}/`}>

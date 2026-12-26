@@ -85,11 +85,13 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
     const [query, sources, kinds, days] = JSON.parse(asked) as [string, string[], string[], string[]];
     let found: Entry[] = [];
     let message = '';
+    let replace = false;
     // Basta un filtro, anche senza parole: si vedono tutte le notizie che lo passano.
     if (query || sources.length || kinds.length || days.length) {
       try {
         const { entries, prepared } = await load();
         found = narrow(query ? search(prepared, query) as Entry[] : entries, sources, kinds, days) as Entry[];
+        replace = found.length > 0 || sources.length + kinds.length + days.length > 0;
         message = found.length ? (found.length > most ? `${most} / ${found.length}` : String(found.length)) : form.dataset.none!;
       } catch {
         message = form.dataset.failed!;
@@ -98,7 +100,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
     }
     list.replaceChildren(...found.slice(0, most).map(item));
     list.hidden = !found.length;
-    for (const part of rest) part.toggleAttribute('hidden', found.length > 0);
+    for (const part of rest) part.toggleAttribute('hidden', replace);
     status.textContent = message;
   }
   input.addEventListener('focus', () => { load().catch(() => {}); }, { once: true });

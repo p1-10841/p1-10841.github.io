@@ -72,10 +72,11 @@ test('il numero di un rilascio viene solo dal tag nell’indirizzo', () => {
   ]) assert.equal(releaseNumber(url), number, String(url));
 });
 
-test('la categoria è il fornitore dove c’è, altrimenti la famiglia della notizia', () => {
+test('la categoria è la famiglia della notizia, altrimenti la sua sezione, altrimenti la prima', () => {
   const families = [{ key: 'falle' }, { key: 'dati' }];
-  assert.equal(kindOf({ slug: 'magi-openai', provider: { name: 'OpenAI' } }, undefined, []), 'magi-openai');
-  assert.equal(kindOf({ slug: 'magi-google', provider: { name: 'Google' } }, undefined, families), 'magi-google');
+  const members = [{ key: 'magi-openai' }, { key: 'magi-google' }];
+  assert.equal(kindOf({ slug: 'magi-openai' }, undefined, members), 'magi-openai');
+  assert.equal(kindOf({ slug: 'magi-google' }, undefined, members), 'magi-google');
   assert.equal(kindOf({ slug: 'cyber-news' }, 'dati', families), 'dati');
   assert.equal(kindOf({ slug: 'cyber-news' }, undefined, families), 'falle');
 });

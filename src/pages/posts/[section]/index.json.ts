@@ -1,11 +1,11 @@
 import type { APIRoute } from 'astro';
 import { isRelease, releaseNumber } from '../../../lib/sources.mjs';
-import { dayOf, facetsOf, newsSource, inTopic, plainText, published, sectionOf, topics, type Post } from '../../../lib/posts';
+import { dayOf, facetsOf, familiesOf, newsSource, inTopic, plainText, published, sectionOf, topics, type Post } from '../../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await published();
   return topics
-    .map((section) => ({ params: { section: section.slug }, props: { posts: inTopic(posts, section), families: section.families ?? [] }, showEmpty: section.showEmpty }))
+    .map((section) => ({ params: { section: section.slug }, props: { posts: inTopic(posts, section), families: familiesOf(section) }, showEmpty: section.showEmpty }))
     .filter(({ props, showEmpty }) => props.posts.length || showEmpty)
     .map(({ params, props }) => ({ params, props }));
 }

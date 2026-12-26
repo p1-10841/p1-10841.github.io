@@ -11,7 +11,7 @@ interface Page {
   step?: (by: number) => void;
 }
 interface Command { title: string; text?: string; run: () => void }
-const editable = 'input, textarea, select, [contenteditable]';
+const editable = 'input:not([type="checkbox"]), textarea, select, [contenteditable]';
 
 export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'instant' }), step }: Page) {
   const badge = document.querySelector<HTMLElement>('.mode');
@@ -26,7 +26,7 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
 
   function show() {
     if (!badge) return;
-    const mode = !on ? 'OFF' : line!.open ? 'COMMAND' : document.activeElement?.matches(editable) && !help!.open ? 'INSERT' : 'NORMAL';
+    const mode = !on ? 'OFF' : line!.open ? 'COMMAND' : document.activeElement?.matches(editable) ? 'INSERT' : 'NORMAL';
     badge.dataset.mode = mode;
     badge.querySelector('b')!.textContent = mode;
     badge.querySelector('i')!.textContent = pending;

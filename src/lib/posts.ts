@@ -50,8 +50,12 @@ const entities: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"'
 /** Il testo di una voce senza tag, per la ricerca. */
 export const plainText = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/&(amp|lt|gt|quot|#39|#10);/g, (_, name) => entities[name]).replace(/\s+/g, ' ').trim();
 
+/** Le famiglie di un tema: quelle ricavate dai temi di Notion, altrimenti una per ogni sezione. */
+export const familiesOf = (topic: Topic): Family[] => topic.families
+  ?? sections.filter(({ slug }) => topic.slugs.includes(slug)).map(({ slug, title, provider }) => ({ key: slug, label: provider?.name ?? title }));
+
 /** La fonte (il dominio) e le categorie di una notizia, per il filtro della ricerca. */
-export function facetsOf(post: Post, families: { key: string }[] = []) {
+export function facetsOf(post: Post, families: { key: string }[]) {
   const address = newsSource(post);
   const family = kindOf(sectionOf(post), post.data.family, families);
   return {
