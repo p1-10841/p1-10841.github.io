@@ -16,7 +16,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
     .then((entries: Entry[]) => ({ entries, prepared: prepare(entries) }))
     .catch((error) => { index = undefined; throw error; });
   const chosen = (name: string) => boxes.filter((box) => box.name === name && box.checked).map((box) => box.value);
-  const wanted = () => JSON.stringify([input.value.trim(), chosen('source'), chosen('kind')]);
+  const wanted = () => JSON.stringify([input.value.trim(), chosen('source'), chosen('kind'), chosen('day')]);
 
   const item = ({ url, sourceUrl, title, summary, day, provider, release, html }: Entry) => {
     const li = document.createElement('li');
@@ -85,14 +85,14 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
 
   async function run() {
     const asked = wanted();
-    const [query, sources, kinds] = JSON.parse(asked) as [string, string[], string[]];
+    const [query, sources, kinds, days] = JSON.parse(asked) as [string, string[], string[], string[]];
     let found: Entry[] = [];
     let message = '';
     // Basta un filtro, anche senza parole: si vedono tutte le notizie che lo passano.
-    if (query || sources.length || kinds.length) {
+    if (query || sources.length || kinds.length || days.length) {
       try {
         const { entries, prepared } = await load();
-        found = narrow(query ? search(prepared, query) as Entry[] : entries, sources, kinds) as Entry[];
+        found = narrow(query ? search(prepared, query) as Entry[] : entries, sources, kinds, days) as Entry[];
         message = found.length ? (found.length > most ? `${most} / ${found.length}` : String(found.length)) : form.dataset.none!;
       } catch {
         message = form.dataset.failed!;

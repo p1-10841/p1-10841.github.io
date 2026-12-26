@@ -55,4 +55,4 @@ La ricerca nelle notizie è una barra sola, con una lente a pixel e il suggerime
 Al posto della freccia, una linguetta viola nell’angolo della carta apre la notizia.
 
 Aprendo una notizia, la carta si allarga fino all’altro lato della linea.
-La ricerca ha un tasto filtro: si scelgono le categorie e le fonti da vedere, anche senza scrivere parole.
+La ricerca ha un tasto filtro: si scelgono categorie, date e fonti da vedere, anche senza scrivere parole.

@@ -56,7 +56,7 @@ const branches = lanes(families, posts.map((post) => ({ key: keyOf(post), day: d
         </div>
       </div>}
       <SourceRegistry posts={posts} section={section} t={t} />
-      {today ? <NewsSearch slug={section.slug} t={t} lang={section.lang} posts={posts} families={families} /> : <p class="quiet magi-empty">{t.newsEmpty}</p>}
+      {today ? <NewsSearch slug={section.slug} t={t} code={code} lang={section.lang} posts={posts} families={families} /> : <p class="quiet magi-empty">{t.newsEmpty}</p>}
       </div>
     </div>
     {today && (

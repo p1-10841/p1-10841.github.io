@@ -109,7 +109,7 @@
   "sourcesLatest": "Latest citation",
   "sourcesCount": "articles",
   "sourcesEmpty": "No sources yet.",
-  "newsFilter": {"label": "Filter", "sources": "Sources", "categories": "Categories"},
+  "newsFilter": {"label": "Filter", "sources": "Sources", "categories": "Categories", "date": "Date"},
   "newsOriginal": "Original source",
   "newsDetails": "Details",
   "newsRelease": "Release",

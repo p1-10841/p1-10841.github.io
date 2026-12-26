@@ -109,7 +109,7 @@
   "sourcesLatest": "أحدث استشهاد",
   "sourcesCount": "أخبار",
   "sourcesEmpty": "لا توجد مصادر بعد.",
-  "newsFilter": {"label": "تصفية", "sources": "المصادر", "categories": "الفئات"},
+  "newsFilter": {"label": "تصفية", "sources": "المصادر", "categories": "الفئات", "date": "التاريخ"},
   "newsOriginal": "المصدر الأصلي",
   "newsDetails": "التفاصيل",
   "newsRelease": "إصدار",

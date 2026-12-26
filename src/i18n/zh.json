@@ -109,7 +109,7 @@
   "sourcesLatest": "最新引用",
   "sourcesCount": "篇新闻",
   "sourcesEmpty": "暂无来源。",
-  "newsFilter": {"label": "筛选", "sources": "来源", "categories": "类别"},
+  "newsFilter": {"label": "筛选", "sources": "来源", "categories": "类别", "date": "日期"},
   "newsOriginal": "原始来源",
   "newsDetails": "详细信息",
   "newsRelease": "版本发布",

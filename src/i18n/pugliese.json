@@ -112,7 +112,7 @@
   "sourcesLatest": "Ultima citazione",
   "sourcesCount": "notizie",
   "sourcesEmpty": "Ancora nessuna fonte.",
-  "newsFilter": {"label": "Filtre", "sources": "Fonte", "categories": "Categorì"},
+  "newsFilter": {"label": "Filtre", "sources": "Fonte", "categories": "Categorì", "date": "Date"},
   "newsOriginal": "Fonte originale",
   "newsDetails": "Scheda",
   "newsRelease": "Rilascio",

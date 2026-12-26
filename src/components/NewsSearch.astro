@@ -1,11 +1,12 @@
 ---
 // La ricerca nelle notizie di una sezione. Senza JavaScript non compare: resta la pagina con tutte le voci.
-import type { Copy } from '../lib/languages';
-import { facetsOf, type Post } from '../lib/posts';
+import { dayName, type Code, type Copy } from '../lib/languages';
+import { dayOf, facetsOf, type Post } from '../lib/posts';
 
-interface Props { slug: string; t: Copy; lang: string; posts: Post[]; families: { key: string; label: string }[] }
-const { slug, t, lang, posts, families } = Astro.props;
-// Si offrono solo le fonti e le categorie che le notizie di oggi e di prima hanno davvero.
+interface Props { slug: string; t: Copy; code: Code; lang: string; posts: Post[]; families: { key: string; label: string }[] }
+const { slug, t, code, lang, posts, families } = Astro.props;
+// Si offrono solo le date, le fonti e le categorie che le notizie hanno davvero.
+const days = [...new Set(posts.map(dayOf))].sort().reverse();
 const facets = posts.map((post) => facetsOf(post, families));
 const sources = [...new Set(facets.map(({ host }) => host).filter(Boolean))].sort();
 const present = new Set(facets.flatMap(({ kinds }) => kinds));
@@ -26,6 +27,10 @@ const kinds = [...families.map(({ key, label }) => ({ key, label })), { key: 're
       <fieldset>
         <legend>{t.newsFilter.categories}</legend>
         {kinds.map(({ key, label }) => <label><input type="checkbox" name="kind" value={key} /> {label}</label>)}
+      </fieldset>
+      <fieldset>
+        <legend>{t.newsFilter.date}</legend>
+        {days.map((day) => <label><input type="checkbox" name="day" value={day} /> {dayName(day, code)}</label>)}
       </fieldset>
       <fieldset>
         <legend>{t.newsFilter.sources}</legend>
