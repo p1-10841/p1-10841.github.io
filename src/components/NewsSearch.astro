@@ -1,9 +1,16 @@
 ---
 // La ricerca nelle notizie di una sezione. Senza JavaScript non compare: resta la pagina con tutte le voci.
 import type { Copy } from '../lib/languages';
+import { facetsOf, type Post } from '../lib/posts';
 
-interface Props { slug: string; t: Copy; lang: string }
-const { slug, t, lang } = Astro.props;
+interface Props { slug: string; t: Copy; lang: string; posts: Post[]; families: { key: string; label: string }[] }
+const { slug, t, lang, posts, families } = Astro.props;
+// Si offrono solo le fonti e le categorie che le notizie di oggi e di prima hanno davvero.
+const facets = posts.map((post) => facetsOf(post, families));
+const sources = [...new Set(facets.map(({ host }) => host).filter(Boolean))].sort();
+const present = new Set(facets.flatMap(({ kinds }) => kinds));
+const kinds = [...families.map(({ key, label }) => ({ key, label })), { key: 'release', label: t.newsRelease }]
+  .filter(({ key }) => present.has(key));
 ---
 <form class="search" role="search" data-index={`/posts/${slug}/index.json`} data-none={t.newsNone} data-failed={t.newsFailed} data-original={t.newsOriginal} data-details={t.newsDetails} data-release={t.newsRelease}>
   <label class="sr" for={`search-${slug}`}>{t.newsSearch}</label>
@@ -14,11 +21,17 @@ const { slug, t, lang } = Astro.props;
     <span class="hint" dir="ltr" aria-hidden="true">/ · n N</span>
   </div>
   <details class="filter">
-    <summary title={t.newsFilter.in} aria-label={t.newsFilter.in}><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true"><path d="M0 0h9v1h-9zM1 1h7v1h-7zM2 2h5v1h-5zM3 3h3v3h-3zM3 6h2v1h-2zM3 7h1v1h-1z" /></svg></summary>
-    <fieldset>
-      <legend>{t.newsFilter.in}</legend>
-      {(['title', 'summary', 'text', 'source', 'category'] as const).map((field) => <label><input type="checkbox" value={field} /> {t.newsFilter[field]}</label>)}
-    </fieldset>
+    <summary title={t.newsFilter.label} aria-label={t.newsFilter.label}><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true"><path d="M0 0h9v1h-9zM1 1h7v1h-7zM2 2h5v1h-5zM3 3h3v3h-3zM3 6h2v1h-2zM3 7h1v1h-1z" /></svg></summary>
+    <div class="choices">
+      <fieldset>
+        <legend>{t.newsFilter.categories}</legend>
+        {kinds.map(({ key, label }) => <label><input type="checkbox" name="kind" value={key} /> {label}</label>)}
+      </fieldset>
+      <fieldset>
+        <legend>{t.newsFilter.sources}</legend>
+        {sources.map((host) => <label dir="ltr"><input type="checkbox" name="source" value={host} /> {host}</label>)}
+      </fieldset>
+    </div>
   </details>
   </div>
   <p class="quiet" role="status"></p>

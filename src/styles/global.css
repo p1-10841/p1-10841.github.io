@@ -508,7 +508,9 @@ html:not(.js) .search { display: none; }
 .search .filter svg { fill: var(--quiet); }
 .search .filter:has(input:checked) > summary, .search .filter[open] > summary { background: var(--violet); }
 .search .filter:has(input:checked) > summary svg, .search .filter[open] > summary svg { fill: var(--paper); }
-.search fieldset { position: absolute; z-index: 2; top: calc(100% + 4px); right: 0; width: max-content; margin: 0; padding: 8px 14px 10px; border: 2px solid var(--edge); background: var(--paper); }
+.search .choices { position: absolute; z-index: 2; top: calc(100% + 4px); right: 0; width: max-content; max-width: 80vw; max-height: 55vh; overflow: auto; padding: 8px 14px 10px; border: 2px solid var(--edge); background: var(--paper); }
+.search fieldset { margin: 0; padding: 0; border: 0; }
+.search fieldset + fieldset { margin-top: 8px; border-top: 2px solid var(--edge); padding-top: 6px; }
 .search legend { float: left; width: 100%; font-weight: 700; }
 .search fieldset label { display: flex; align-items: center; gap: 8px; min-height: 36px; margin: 0; clear: both; cursor: pointer; }
 .search fieldset input { flex: none; margin: 0; accent-color: var(--violet); }

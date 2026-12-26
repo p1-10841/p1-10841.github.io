@@ -44,26 +44,27 @@ function closeness(term, list, joined) {
 /** Prepara le voci `{ title, summary, text }` una volta sola. */
 export const prepare = (entries) => entries.map((entry) => ({
   entry,
-  fields: [['title', entry.title, 4], ['summary', entry.summary, 2], ['text', entry.text, 1],
-    ['source', entry.source, 4], ['category', entry.category ?? entry.provider?.name, 4]].map(([name, text, weight]) => {
+  fields: [[entry.title, 4], [entry.summary, 2], [entry.text, 1], [entry.provider?.name, 4]].map(([text, weight]) => {
     const list = [...new Set(words(text ?? ''))];
-    return { name, list, joined: words(text ?? '').join(''), weight };
+    return { list, joined: words(text ?? '').join(''), weight };
   }),
 }));
 
-/** Le voci che contengono tutte le parole cercate, dalla più vicina; a pari merito resta l'ordine dato.
- *  `only` limita i campi guardati; vuoto vuol dire tutti. */
-export function search(prepared, query, only = []) {
+/** Le voci che contengono tutte le parole cercate, dalla più vicina; a pari merito resta l'ordine dato. */
+export function search(prepared, query) {
   const terms = words(query);
   if (!terms.length) return [];
   return prepared.map(({ entry, fields }) => {
     let score = 0;
     for (const term of terms) {
-      const looked = only.length ? fields.filter(({ name }) => only.includes(name)) : fields;
-      const best = Math.max(...looked.map(({ list, joined, weight }) => closeness(term, list, joined) * weight));
+      const best = Math.max(...fields.map(({ list, joined, weight }) => closeness(term, list, joined) * weight));
       if (!best) return null;
       score += best;
     }
     return { entry, score };
   }).filter(Boolean).sort((a, b) => b.score - a.score).map(({ entry }) => entry);
 }
+
+/** Le voci di una delle fonti e di una delle categorie scelte; un gruppo senza scelte non filtra. */
+export const narrow = (entries, sources, kinds) => entries.filter((entry) =>
+  (!sources.length || sources.includes(entry.host)) && (!kinds.length || kinds.some((kind) => entry.kinds?.includes(kind))));

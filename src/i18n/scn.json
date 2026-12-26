@@ -112,7 +112,7 @@
   "sourcesLatest": "Ultima citazione",
   "sourcesCount": "notizie",
   "sourcesEmpty": "Ancora nessuna fonte.",
-  "newsFilter": {"in": "Cerca nta", "title": "Tìtulu", "summary": "Riassuntu", "text": "Testu", "source": "Fonti", "category": "Catigurìa"},
+  "newsFilter": {"label": "Filtra", "sources": "Fonti", "categories": "Catigurìi"},
   "newsOriginal": "Fonte originale",
   "newsDetails": "Scheda",
   "newsRelease": "Rilascio",

@@ -112,7 +112,7 @@
   "sourcesLatest": "Ultima citazione",
   "sourcesCount": "notizie",
   "sourcesEmpty": "Ancora nessuna fonte.",
-  "newsFilter": {"in": "Chirca in", "title": "Tìtulu", "summary": "Resumu", "text": "Testu", "source": "Fonte", "category": "Categoria"},
+  "newsFilter": {"label": "Filtra", "sources": "Fontes", "categories": "Categorias"},
   "newsOriginal": "Fonte originale",
   "newsDetails": "Scheda",
   "newsRelease": "Rilascio",

@@ -1,6 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { sections as configured } from '../data/notion.json';
-import { primarySource } from './sources.mjs';
+import { isRelease, primarySource } from './sources.mjs';
 import type { Family } from './tree';
 
 export interface Provider { name: string; image: string }
@@ -49,3 +49,13 @@ export function byDay(posts: Post[]) {
 const entities: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", '#10': ' ' };
 /** Il testo di una voce senza tag, per la ricerca. */
 export const plainText = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/&(amp|lt|gt|quot|#39|#10);/g, (_, name) => entities[name]).replace(/\s+/g, ' ').trim();
+
+/** La fonte (il dominio) e le categorie di una notizia, per il filtro della ricerca. */
+export function facetsOf(post: Post, families: { key: string }[] = []) {
+  const address = newsSource(post);
+  const family = families.find(({ key }) => key === post.data.family)?.key ?? families[0]?.key ?? sectionOf(post)?.provider?.name;
+  return {
+    host: address && URL.canParse(address) ? new URL(address).hostname.replace(/^www\./, '') : '',
+    kinds: [family, isRelease(address) ? 'release' : undefined].filter((kind): kind is string => Boolean(kind)),
+  };
+}

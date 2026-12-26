@@ -112,7 +112,7 @@
   "sourcesLatest": "Ultima citazione",
   "sourcesCount": "notizie",
   "sourcesEmpty": "Ancora nessuna fonte.",
-  "newsFilter": {"in": "Cirche jìnd’a", "title": "Titole", "summary": "Riassunte", "text": "Teste", "source": "Fonte", "category": "Categorì"},
+  "newsFilter": {"label": "Filtre", "sources": "Fonte", "categories": "Categorì"},
   "newsOriginal": "Fonte originale",
   "newsDetails": "Scheda",
   "newsRelease": "Rilascio",

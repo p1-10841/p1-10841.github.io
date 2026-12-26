@@ -109,7 +109,7 @@
   "sourcesLatest": "नवीनतम संदर्भ",
   "sourcesCount": "लेख",
   "sourcesEmpty": "अभी कोई स्रोत नहीं है।",
-  "newsFilter": {"in": "इनमें खोजें", "title": "शीर्षक", "summary": "सारांश", "text": "पाठ", "source": "स्रोत", "category": "श्रेणी"},
+  "newsFilter": {"label": "छाँटें", "sources": "स्रोत", "categories": "श्रेणियाँ"},
   "newsOriginal": "मूल स्रोत",
   "newsDetails": "विवरण",
   "newsRelease": "रिलीज़",

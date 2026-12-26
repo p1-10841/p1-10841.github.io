@@ -112,7 +112,7 @@
   "sourcesLatest": "Ultima citazione",
   "sourcesCount": "notizie",
   "sourcesEmpty": "Ancora nessuna fonte.",
-  "newsFilter": {"in": "Zerca ’nte", "title": "Titol", "summary": "Riassunt", "text": "Test", "source": "Fonte", "category": "Categoria"},
+  "newsFilter": {"label": "Filtra", "sources": "Fonti", "categories": "Categorie"},
   "newsOriginal": "Fonte originale",
   "newsDetails": "Scheda",
   "newsRelease": "Rilascio",
