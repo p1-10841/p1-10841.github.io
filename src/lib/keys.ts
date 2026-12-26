@@ -90,7 +90,7 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
   function known(): Command[] {
     const theme = (value: string) => () => { if (document.documentElement.dataset.theme !== value) click('.theme'); };
     return [
-      ...[...document.querySelectorAll<HTMLAnchorElement>('.menu li a')].map((link) => ({ title: link.textContent!, run: () => link.click() })),
+      ...[...document.querySelectorAll<HTMLAnchorElement>('.menu li a, .menu .guides')].map((link) => ({ title: link.textContent!, run: () => link.click() })),
       { title: 'set background=dark', text: 'theme colorscheme', run: theme('dark') },
       { title: 'set background=light', text: 'theme colorscheme', run: theme('light') },
       { title: 'lang', text: 'l language', run: () => click('.pick') },

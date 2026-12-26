@@ -45,3 +45,5 @@ Pulsanti, barre del menu e altri comandi hanno piccoli glitch di natura diversa,
 Nella riga di comando ci sono anche `:home`, `:news`, `:cyber`, `:magi`, `:theme` e `:lang` (o `:l`).
 
 Sotto ogni notizia una freccia apre nella carta il testo completo del database, al posto del link «Scheda»; il titolo porta alla fonte.
+
+Il menu ha tre rami: Portfolio, Newsletters e Guide e tutorial. L’etichetta «News» non c’è più.

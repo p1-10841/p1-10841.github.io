@@ -42,19 +42,15 @@ const current = (page: string) => (page === sub ? 'page' : undefined);
 
     <nav class="menu pane" aria-label={t.change}>
       <div class:list={['area', { on: !sub }]}>
-        <a class="branch" href={path(code)}>Mattia <span class="hint" aria-hidden="true">H</span></a>
+        <a class="branch" href={path(code)}>{t.portfolio} <span class="hint" aria-hidden="true">H</span></a>
         <ul>{sections.map(({ id, label }) => <li><a href={`${path(code)}#${id}`} data-section={sub ? undefined : id}>{label}</a></li>)}</ul>
       </div>
-      <div class:list={['area', { on: sub }]}>
+      <div class:list={['area', { on: sub && sub !== guides }]}>
         <a class="branch" href={`${path(code)}${news[0]?.sub ?? guides}`}>{t.deep} <span class="hint" aria-hidden="true">L</span></a>
-        <ul>
-          {news.length > 0 && (
-            <li class="group"><span>{t.news}</span>
-              <ul>{news.map((page) => <li><a href={`${path(code)}${page.sub}`} aria-current={current(page.sub)}>{page.name}</a></li>)}</ul>
-            </li>
-          )}
-          <li><a href={`${path(code)}${guides}`} aria-current={current(guides)}>{t.guides}</a></li>
-        </ul>
+        <ul>{news.map((page) => <li><a href={`${path(code)}${page.sub}`} aria-current={current(page.sub)}>{page.name}</a></li>)}</ul>
+      </div>
+      <div class:list={['area', { on: sub === guides }]}>
+        <a class="branch guides" href={`${path(code)}${guides}`} aria-current={current(guides)}>{t.guides}</a>
       </div>
     </nav>
 
