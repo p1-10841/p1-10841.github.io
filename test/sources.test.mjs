@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { citedSources, isRelease, releaseNumber } from '../src/lib/sources.mjs';
+import { citedSources, isRelease, releaseNumber, kindOf } from '../src/lib/sources.mjs';
 
 const post = (body, draft = false) => ({ body, data: { draft } });
 test('le fonti pubbliche si raggruppano per dominio e per organizzazione GitHub', () => {
@@ -58,4 +58,12 @@ test('il numero di un rilascio viene dal tag o dalla fine del titolo', () => {
   assert.equal(releaseNumber('https://antigravity.google/releases', 'Antigravity 1.4.2'), '1.4.2');
   assert.equal(releaseNumber('https://help.openai.com/en/articles/1-model-release-notes', 'Retiring GPT-5.6 Sol in Codex'), '');
   assert.equal(releaseNumber('https://openai.com/index/a-story/', 'Story 1.0'), '');
+});
+
+test('la categoria è il fornitore dove c’è, altrimenti la famiglia della notizia', () => {
+  const families = [{ key: 'falle' }, { key: 'dati' }];
+  assert.equal(kindOf({ slug: 'magi-openai', provider: { name: 'OpenAI' } }, undefined, []), 'magi-openai');
+  assert.equal(kindOf({ slug: 'magi-google', provider: { name: 'Google' } }, undefined, families), 'magi-google');
+  assert.equal(kindOf({ slug: 'cyber-news' }, 'dati', families), 'dati');
+  assert.equal(kindOf({ slug: 'cyber-news' }, undefined, families), 'falle');
 });

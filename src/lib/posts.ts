@@ -1,6 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { sections as configured } from '../data/notion.json';
-import { isRelease, primarySource } from './sources.mjs';
+import { isRelease, kindOf, primarySource } from './sources.mjs';
 import type { Family } from './tree';
 
 export interface Provider { name: string; image: string }
@@ -53,7 +53,7 @@ export const plainText = (html: string) => html.replace(/<[^>]*>/g, ' ').replace
 /** La fonte (il dominio) e le categorie di una notizia, per il filtro della ricerca. */
 export function facetsOf(post: Post, families: { key: string }[] = []) {
   const address = newsSource(post);
-  const family = families.find(({ key }) => key === post.data.family)?.key ?? families[0]?.key ?? sectionOf(post)?.provider?.name;
+  const family = kindOf(sectionOf(post), post.data.family, families);
   return {
     host: address && URL.canParse(address) ? new URL(address).hostname.replace(/^www\./, '') : '',
     kinds: [family, isRelease(address) ? 'release' : undefined].filter((kind): kind is string => Boolean(kind)),

@@ -80,3 +80,8 @@ export function primarySource(body = '', official) {
   }
   return first(body);
 }
+
+/** La categoria di una notizia: il fornitore dove c'è, altrimenti la famiglia, e senza famiglia la prima. */
+export const kindOf = (section, family, families = []) => (section?.provider
+  ? section.slug
+  : families.find(({ key }) => key === family)?.key ?? families[0]?.key);
