@@ -96,6 +96,26 @@ export class Glitch {
     if (!document.hidden && !this.calm.matches) effect(ink);
   }
 
+  /** Sulle copertine il disturbo è più leggero: due fasce dell'immagine scivolano di pochi pixel. */
+  flicker(image: HTMLImageElement) {
+    window.setTimeout(() => {
+      if (!document.hidden && !this.calm.matches) {
+        for (const side of [-1, 1]) {
+          const copy = image.cloneNode() as HTMLImageElement;
+          copy.alt = '';
+          copy.setAttribute('aria-hidden', 'true');
+          copy.className = 'cover-ghost';
+          const top = int(5, 85);
+          image.after(copy);
+          play(copy, [...Array(4)].map(() => ({
+            clipPath: `inset(${top}% 0 ${90 - top}% 0)`, transform: `translateX(${side * int(4, 12)}px)`,
+          })), 420);
+        }
+      }
+      this.flicker(image);
+    }, int(3000, 7000));
+  }
+
   /** Accende il disturbo sul titolo dato; senza titolo lo spegne. */
   on(title?: HTMLElement) {
     clearTimeout(this.timer);

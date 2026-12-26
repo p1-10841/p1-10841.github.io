@@ -112,5 +112,9 @@
   "sourcesCount": "notizie",
   "sourcesEmpty": "Ancora nessuna fonte.",
   "newsOriginal": "Fonte originale",
-  "newsDetails": "Scheda"
+  "newsDetails": "Scheda",
+  "newsAbout": {
+    "cybersecurity": "Busi de sicureza e tacóni: cossa che suzede, a chi che ghe toca e cossa agiornar.",
+    "magi-system": "Le novità sui modèi de Anthropic, OpenAI e Google, tòlte da le fonti uficiali."
+  }
 }

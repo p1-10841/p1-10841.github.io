@@ -112,5 +112,9 @@
   "sourcesCount": "notizie",
   "sourcesEmpty": "Ancora nessuna fonte.",
   "newsOriginal": "Fonte originale",
-  "newsDetails": "Scheda"
+  "newsDetails": "Scheda",
+  "newsAbout": {
+    "cybersecurity": "Falle di sicurezza e toppe: che succede, a chi tocca e icché c’è da aggiornare.",
+    "magi-system": "Le novità su’ modelli di Anthropic, OpenAI e Google, prese dalle fonti ufficiali."
+  }
 }

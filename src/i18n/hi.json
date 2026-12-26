@@ -109,5 +109,9 @@
   "sourcesCount": "लेख",
   "sourcesEmpty": "अभी कोई स्रोत नहीं है।",
   "newsOriginal": "मूल स्रोत",
-  "newsDetails": "विवरण"
+  "newsDetails": "विवरण",
+  "newsAbout": {
+    "cybersecurity": "सुरक्षा खामियाँ और उनके सुधार: क्या हो रहा है, कौन प्रभावित है और क्या अपडेट करना है।",
+    "magi-system": "Anthropic, OpenAI और Google के मॉडलों की खबरें, उनके आधिकारिक स्रोतों से।"
+  }
 }

@@ -109,5 +109,9 @@
   "sourcesCount": "articles",
   "sourcesEmpty": "No sources yet.",
   "newsOriginal": "Original source",
-  "newsDetails": "Details"
+  "newsDetails": "Details",
+  "newsAbout": {
+    "cybersecurity": "Security flaws and their fixes: what happened, who is affected and what to update.",
+    "magi-system": "News about the models from Anthropic, OpenAI and Google, taken from their official sources."
+  }
 }

@@ -109,5 +109,9 @@
   "sourcesCount": "noticias",
   "sourcesEmpty": "Aún no hay fuentes.",
   "newsOriginal": "Fuente original",
-  "newsDetails": "Ficha"
+  "newsDetails": "Ficha",
+  "newsAbout": {
+    "cybersecurity": "Fallos de seguridad y sus correcciones: qué ocurre, a quién afecta y qué actualizar.",
+    "magi-system": "Novedades sobre los modelos de Anthropic, OpenAI y Google, tomadas de sus fuentes oficiales."
+  }
 }

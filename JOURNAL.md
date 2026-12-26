@@ -25,3 +25,9 @@ L'indice ha due rami, Mattia e Approfondimenti, in una cornice comune. Nella pag
 «Falle e toppe» mostra le notizie dell'ultimo giorno disponibile con titolo e riassunto lungo la timeline. Ogni giorno precedente si apre dalla propria riga. La ricerca tollera errori di battitura, non usa nuove dipendenze e carica al bisogno un indice del testo già pubblico.
 
 Gli indirizzi delle singole notizie restano `/posts/cyber-news/<id>/`. Il vecchio indirizzo della raccolta rimanda a `/it/news/cybersecurity/`.
+
+## 2026-12-26 — Newsletter e barra in basso
+
+Le copertine di Cybersecurity e Magi System non hanno più il titolo sovrapposto né la sfumatura; hanno un leggero disturbo dell'immagine e una descrizione sotto, e non coprono mai la timeline. «Magi System» perde «aka Big 3». La timeline è larga due terzi di prima. Nella barra, lingua, CV e messaggio sono icone; accanto ai comandi compare, piccolo, il tasto Neovim, solo su schermo largo e con i tasti accesi.
+
+La newsletter di sicurezza si chiama «Zero Day» (prima «Falle e toppe»); l'indirizzo resta `/news/cybersecurity/`.

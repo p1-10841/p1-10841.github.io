@@ -109,5 +109,9 @@
   "sourcesCount": "篇新闻",
   "sourcesEmpty": "暂无来源。",
   "newsOriginal": "原始来源",
-  "newsDetails": "详细信息"
+  "newsDetails": "详细信息",
+  "newsAbout": {
+    "cybersecurity": "安全漏洞及其修复：发生了什么、影响谁、需要更新什么。",
+    "magi-system": "Anthropic、OpenAI 和 Google 的模型动态，来自它们的官方来源。"
+  }
 }

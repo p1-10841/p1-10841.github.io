@@ -92,7 +92,7 @@ svg { display: block; shape-rendering: crispEdges; fill: currentColor; }
 /* Riquadro dei contenuti. La timeline occupa la colonna a destra dove presente. */
 .det { position: relative; grid-area: 1 / 2 / 3; min-height: 0; padding: 0; overflow: auto; background: var(--paper); }
 .det:focus { outline: 0; }
-.flow { --rail: 316px; --trunk: 40px; --fish: 68px; --head: 72px; position: relative; }
+.flow { --rail: 211px; --trunk: 28px; --fish: 52px; --head: 72px; position: relative; }
 .flow:not(:has(+ section)) { min-height: 100%; }
 /* Dopo gli studi la timeline è finita: ciò che segue occupa tutta la larghezza. */
 .flow ~ section { padding-bottom: 24px; border-top: 2px solid var(--edge); }
@@ -101,6 +101,7 @@ svg { display: block; shape-rendering: crispEdges; fill: currentColor; }
   content: "";
   position: absolute;
   inset: 0 0 0 auto;
+  box-sizing: border-box; /* la linea sta dentro la colonna: la copertina non la copre */
   width: var(--rail);
   border-left: 2px solid var(--edge);
   background: var(--shade);
@@ -138,9 +139,9 @@ dt { color: var(--violet); font-weight: 700; }
 
 /* Corsie: --x è la posizione della linea nella colonna. */
 .w { --k: var(--green); --x: var(--trunk); }
-.r { --k: var(--violet); --x: 66px; }
-.p { --k: var(--ink); --x: 92px; }
-.rail { position: relative; padding: 14px 10px 18px 140px; font-size: 14px; line-height: 25px; }
+.r { --k: var(--violet); --x: 48px; }
+.p { --k: var(--ink); --x: 68px; }
+.rail { position: relative; padding: 14px 8px 18px 90px; font-size: 13px; line-height: 25px; }
 .rail i { position: absolute; background: var(--k); }
 .rail .l { left: calc(var(--x) - 2px); width: 4px; top: 0; bottom: 0; }
 .rail .l.from { top: var(--y); }
@@ -228,8 +229,12 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
 .mode[data-mode="COMMAND"] { background: #cbb8f7; }
 .mode[data-mode="OFF"] { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
 .kb { margin-right: auto; }
-.kb button { min-width: 32px; min-height: 32px; border: 0; background: #cbb8f7; color: #1f2c1e; font: inherit; cursor: pointer; }
+.kb button { min-width: 32px; padding-inline: 8px; min-height: 32px; border: 0; background: #cbb8f7; color: #1f2c1e; font: inherit; cursor: pointer; }
 .kb button:hover { background: #effbea; }
+.keys .tool { padding-block: 4px; text-decoration: none; }
+/* I comandi Neovim accanto a ciò che fanno: piccoli e tenui, solo dove c'è la tastiera e i tasti sono accesi. */
+.hint { display: none; font-size: 11px; font-weight: 400; opacity: 0.65; }
+@media (min-width: 1101px) { html.js:not(.nokeys) .hint { display: inline; } }
 
 /* Disegni: d inchiostro, a viola, l lilla, w chiaro, y raggiera, g verde. */
 .scena { width: 100%; max-width: 560px; height: auto; margin: 22px 0 14px; }
@@ -454,18 +459,19 @@ h4 { margin: 0; font-size: 16px; line-height: 1.45; }
 .top .rail { --y: 72px; }
 .masthead p { margin-top: 10px; }
 .magi-subtitle { color: var(--quiet); font-size: 15px; }
-.newsletter-cover { display: block; position: relative; width: 100%; max-width: none; aspect-ratio: 8 / 3; margin: 0; border: 0; overflow: hidden; }
+.newsletter-cover { display: block; position: relative; width: 100%; max-width: none; aspect-ratio: 11 / 5; margin: 0; border: 0; overflow: hidden; }
 .newsletter-cover .cover-link { position: absolute; inset: 0; display: block; }
 .newsletter-cover img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; image-rendering: pixelated; }
 .newsletter-cover > img { position: absolute; inset: 0; }
-.newsletter-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(0,0,0,.76) 0%, rgba(0,0,0,.35) 30%, transparent 66%); pointer-events: none; }
-.cover-heading { position: absolute; inset: 24px 28px auto 32px; z-index: 1; pointer-events: none; color: #fff; text-shadow: 0 2px 6px #000; }
-.cover-heading .t { margin: 0; padding: 0; color: #fff; }
-.cover-heading .t .px { width: calc(var(--w) * 5px); filter: drop-shadow(0 2px 2px #000); }
-.cover-heading .magi-subtitle { color: #fff; margin-top: 6px; }
+.cover-ghost { position: absolute; inset: 0; pointer-events: none; }
+.newsletter-about { margin-bottom: 12px; }
+/* La copertina resta nella zona del contenuto: la timeline sale fino in cima. */
+.newsletter-cover { width: calc(100% - var(--rail)); }
 .newsletter-date { margin-bottom: 12px; }
 .magi-cover { background: #ffd300; }
-.magi-cover img { object-position: center 62%; }
+/* Il disegno di Magi si vede intero, con i loghi; ai lati continua il suo giallo. */
+.magi-cover { aspect-ratio: 12 / 5; }
+.magi-cover img { object-fit: contain; }
 .magi-cover .cover-link:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
 #magi-news { scroll-margin-block-start: 16px; }
 .magi-legend { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 20px; }
@@ -513,7 +519,7 @@ html:not(.js) .search { display: none; }
 .story .body { padding-block: 8px; }
 .story .rail { --y: 38px; }
 .story .card::after, .story .rail::before { content: ""; position: absolute; top: 26px; height: 4px; background: var(--green); }
-.story .card::after { left: calc(100% + 2px); width: 40px; }
+.story .card::after { left: calc(100% + 2px); width: var(--trunk); }
 .story .rail::before { top: calc(var(--y) - 2px); left: 0; width: var(--trunk); }
 .day { position: relative; isolation: isolate; }
 .day .body { padding-block: 0; }
@@ -617,10 +623,7 @@ details .news { margin: 4px 0 24px; }
   .masthead { gap: 14px; }
   .masthead .emblem { width: 56px; height: 56px; }
   .masthead .t .px { width: calc(var(--w) * 3px); }
-  .newsletter-cover { aspect-ratio: 8 / 3; }
-  .cover-heading { inset: 14px 16px auto 16px; }
-  .cover-heading .t .px { width: calc(var(--w) * 3px); }
-  .cover-heading .magi-subtitle { font-size: 13px; margin-top: 3px; }
+  .newsletter-cover { margin-left: var(--rail); }
 }
 
 @media (max-width: 700px) {

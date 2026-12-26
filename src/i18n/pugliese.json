@@ -112,5 +112,9 @@
   "sourcesCount": "notizie",
   "sourcesEmpty": "Ancora nessuna fonte.",
   "newsOriginal": "Fonte originale",
-  "newsDetails": "Scheda"
+  "newsDetails": "Scheda",
+  "newsAbout": {
+    "cybersecurity": "Buche de sicurezze e pezze: cè succede, a ci tocche e cè s’ha da aggiornà.",
+    "magi-system": "Le novità sus ai modelli de Anthropic, OpenAI e Google, pigghiate da le fonti ufficiali."
+  }
 }

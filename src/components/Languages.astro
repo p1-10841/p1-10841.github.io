@@ -10,9 +10,10 @@ const codes = Object.keys(languages) as Code[];
 ---
 <button class="tool pick" type="button" aria-haspopup="dialog" aria-label={`${t.lang}: ${languages[code].name}`}>
   <Icon name="globe" />
-  <span class="name" aria-hidden="true">{t.lang}: <b>{languages[code].name}</b></span>
+  <span class="name" aria-hidden="true"><b>{languages[code].name}</b></span>
   <b class="short" aria-hidden="true">{languages[code].short}</b>
   <Icon name="caret" />
+  <span class="hint" aria-hidden="true">:lang</span>
 </button>
 <dialog class="languages" aria-labelledby="languages-title">
   <header>

@@ -57,6 +57,7 @@ const gaze = new Gaze(document.querySelector<SVGElement>('.io')!, calm);
 const glitch = new Glitch(calm);
 new Glitch(calm).always(document.querySelector<HTMLElement>('.id .ink')!);
 write([...document.querySelectorAll<HTMLElement>('.typed')], calm);
+document.querySelectorAll<HTMLImageElement>('.newsletter-cover img').forEach((image) => new Glitch(calm).flicker(image));
 
 // Le fermate: ogni voce con un nodo, i titoli e gli elementi che riempiono i tratti lunghi.
 interface Stop { y: number; lane: string; title?: HTMLElement }

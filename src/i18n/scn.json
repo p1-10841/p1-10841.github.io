@@ -112,5 +112,9 @@
   "sourcesCount": "notizie",
   "sourcesEmpty": "Ancora nessuna fonte.",
   "newsOriginal": "Fonte originale",
-  "newsDetails": "Scheda"
+  "newsDetails": "Scheda",
+  "newsAbout": {
+    "cybersecurity": "Pirtusa di sicurizza e pezzi: chi succedi, a cu tocca e chi s’havi a aggiurnari.",
+    "magi-system": "Li nutizzî supra li mudelli di Anthropic, OpenAI e Google, pigghiati dî funti ufficiali."
+  }
 }

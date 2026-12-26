@@ -109,5 +109,9 @@
   "sourcesCount": "أخبار",
   "sourcesEmpty": "لا توجد مصادر بعد.",
   "newsOriginal": "المصدر الأصلي",
-  "newsDetails": "التفاصيل"
+  "newsDetails": "التفاصيل",
+  "newsAbout": {
+    "cybersecurity": "الثغرات الأمنية وإصلاحاتها: ما الذي يحدث، ومن المتأثر، وما الذي يجب تحديثه.",
+    "magi-system": "أخبار نماذج Anthropic وOpenAI وGoogle، من مصادرها الرسمية."
+  }
 }

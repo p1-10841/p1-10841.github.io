@@ -112,5 +112,9 @@
   "sourcesCount": "notizie",
   "sourcesEmpty": "Ancora nessuna fonte.",
   "newsOriginal": "Fonte originale",
-  "newsDetails": "Scheda"
+  "newsDetails": "Scheda",
+  "newsAbout": {
+    "cybersecurity": "Istampos de seguresa e acontzos: ite sutzedit, a chie tocat e ite agiornare.",
+    "magi-system": "Is novas subra is modellos de Anthropic, OpenAI e Google, leadas dae is fontes ufitziales insoro."
+  }
 }
