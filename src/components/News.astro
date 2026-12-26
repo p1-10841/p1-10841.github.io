@@ -43,7 +43,7 @@ const branches = lanes(families, posts.map((post) => ({ key: keyOf(post), day: d
     </div>}
     <div class="row top">
       <div class="body">
-      {about && <p class="newsletter-about">{about}</p>}
+      {about && <p class="newsletter-about typed">{about}</p>}
       {cover ? today && <p class="newsletter-date"><time datetime={today.day}>{dayName(today.day, code)}</time></p>
       : <div class="masthead">
         <ThemeImage name={section.image} />

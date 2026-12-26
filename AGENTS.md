@@ -44,6 +44,7 @@ Script nel browser, in `src/lib/`: `page.ts` (indice, frecce, timeline), `fish.t
 - **Un testo nuovo dell'interfaccia comune** entra in tutti i file di `src/i18n/`. Nei dialetti le descrizioni di lavori e progetti restano in italiano.
 - **Una riga nuova** nella timeline della pagina principale, che finisce agli studi, chiede una voce in `track`, in `Home.astro`, nello stesso ordine: una corsia (`w`, `r`, `p`) disegna un nodo, `null` nessuno.
 - **I dialetti** hanno `noindex` e stanno fuori dalla sitemap: il filtro è in `astro.config.mjs`.
+- **Descrizioni di sezione** (newsletter, e quella dei Playbooks quando ci sarà): hanno la classe `typed`, che le scrive come in un terminale.
 - **Movimento**: ogni animazione rispetta `prefers-reduced-motion`.
 - **Senza JavaScript** la pagina si legge per intero.
 

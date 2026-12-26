@@ -47,3 +47,5 @@ Nella riga di comando ci sono anche `:home`, `:news`, `:cyber`, `:magi`, `:theme
 Sotto ogni notizia una freccia apre nella carta il testo completo del database, al posto del link «Scheda»; il titolo porta alla fonte.
 
 Il menu ha tre rami: Portfolio, Newsletters e Playbooks (prima «Guide e tutorial»). L’etichetta «News» non c’è più.
+
+La descrizione delle newsletter si scrive da sola, come il testo di «Chi sono».
