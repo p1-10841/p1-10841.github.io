@@ -28,7 +28,7 @@ Gli indirizzi delle singole notizie restano `/posts/cyber-news/<id>/`. Il vecchi
 
 ## 2026-12-26 — Newsletter e barra in basso
 
-Le copertine di Cybersecurity e Magi System non hanno più il titolo sovrapposto né la sfumatura; hanno un leggero disturbo dell'immagine e una descrizione sotto, e non coprono mai la timeline. «Magi System» perde «aka Big 3». La timeline è larga due terzi di prima. Nella barra, lingua, CV e messaggio sono icone; accanto ai comandi compare, piccolo, il tasto Neovim, solo su schermo largo e con i tasti accesi.
+Le copertine di Cybersecurity e Magi System non hanno più il titolo sovrapposto né la sfumatura; hanno un leggero disturbo dell'immagine e una descrizione sotto. Occupano tutta la larghezza: la linea al centro comincia sotto la ricerca (scelta di Mattia). «Magi System» perde «aka Big 3». La timeline è larga due terzi di prima. Nella barra, lingua, CV e messaggio sono icone; accanto ai comandi compare, piccolo, il tasto Neovim, solo su schermo largo e con i tasti accesi.
 
 La newsletter di sicurezza si chiama «Zero Day» (prima «Falle e toppe»); l'indirizzo resta `/news/cybersecurity/`.
 
@@ -36,7 +36,7 @@ La newsletter di sicurezza si chiama «Zero Day» (prima «Falle e toppe»); l'i
 
 Le notizie stanno ai due lati di una linea al centro, divisa in un ramo per famiglia (scelta di Mattia a voce, mock-up «E · Rami»). I rami nascono nel passato e salgono fino a oggi; aprendo un giorno precedente la linea continua.
 
-Le notizie il cui link porta a una release, a note di rilascio o a un changelog mostrano in alto a destra il numero di versione, senza la parola «Rilascio»: non sono notizie vere e proprie.
+Le notizie il cui link porta a una release, a note di rilascio o a un changelog mostrano in alto a destra il numero di versione preso dal tag dell'indirizzo, o un rombo se manca, senza la parola «Rilascio»: non sono notizie vere e proprie.
 
 Quando il pesce palla attraversa la linea di una notizia parte un impulso fino alla carta, che ha una piccola distorsione nel riquadro e nel titolo.
 

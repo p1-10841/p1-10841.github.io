@@ -70,7 +70,7 @@ const branches = lanes(families, posts.map((post) => ({ key: keyOf(post), day: d
         </details>
       </div>
     ))}
-    {today && <div class="track" aria-hidden="true"><div class="veil"></div><div class="diver w" set:html={puffer} /></div>}
+    {today && <div class="track" aria-hidden="true"><div class="diver w" set:html={puffer} /></div>}
   </div>
   <script>import '../lib/news';</script>
 </Shell>

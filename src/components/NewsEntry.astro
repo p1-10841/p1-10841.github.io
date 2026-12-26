@@ -9,7 +9,7 @@ const provider = sectionOf(post)?.provider;
 const detail = `/posts/${post.id}/`;
 const source = newsSource(post);
 // Un rilascio senza numero ha comunque un segno.
-const release = isRelease(source) ? releaseNumber(source, post.data.title) || '◆' : '';
+const release = isRelease(source) ? releaseNumber(source) || '◆' : '';
 const Heading = level === 3 ? 'h3' : 'h4';
 ---
 <a class="news-primary" href={source || detail} title={source ? t.newsOriginal : undefined}>

@@ -101,7 +101,7 @@ svg { display: block; shape-rendering: crispEdges; fill: currentColor; }
   content: "";
   position: absolute;
   inset: 0 0 0 auto;
-  box-sizing: border-box; /* la linea sta dentro la colonna: la copertina non la copre */
+  box-sizing: border-box;
   width: var(--rail);
   border-left: 2px solid var(--edge);
   background: var(--shade);
@@ -462,14 +462,9 @@ h4 { margin: 0; font-size: 16px; line-height: 1.45; }
 .newsletter-cover img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; image-rendering: pixelated; }
 .newsletter-cover > img { position: absolute; inset: 0; }
 .cover-ghost { position: absolute; inset: 0; pointer-events: none; }
-/* Nelle newsletter la linea verde va da cima a fondo, anche accanto alla copertina. */
-.flow:has(.newsletter-cover)::before { background: linear-gradient(var(--green), var(--green)) calc(var(--trunk) - 4px) 0 / 4px 100% no-repeat, var(--shade); }
-@media (max-width: 1100px) { .flow:has(.newsletter-cover)::before { background-position-x: calc(var(--trunk) - 2px); } }
 /* Senza JavaScript il pesce non sa dov'è il primo nodo, sotto la copertina: non si mostra. */
 html:not(.js) .flow:has(.newsletter-cover) .track { display: none; }
 .newsletter-about { margin-bottom: 12px; }
-/* La copertina resta nella zona del contenuto: la timeline sale fino in cima. */
-.newsletter-cover { width: calc(100% - var(--rail)); }
 .newsletter-date { margin-bottom: 12px; }
 .magi-cover { background: #ffd300; }
 /* Il disegno di Magi si vede intero, con i loghi; ai lati continua il suo giallo. */
@@ -540,9 +535,8 @@ summary .quiet { font-weight: 400; }
 
 /* Notizie: la linea sta al centro e si divide in un ramo per famiglia. */
 .flow.tree { --lanes: 160px; --trunk: 80px; padding-bottom: 40px; }
-.tree::before, .tree .veil { display: none; }
+.tree::before { display: none; }
 .tree .row { display: block; }
-.tree .newsletter-cover { width: 100%; margin: 0; }
 .tree .track { left: calc(50% - var(--lanes) / 2); right: auto; width: var(--lanes); }
 .tree .branches { position: relative; grid-area: 1 / 2; }
 .tree .branches i { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; }
@@ -552,7 +546,7 @@ summary .quiet { font-weight: 400; }
 .tree .head .branches { width: var(--lanes); height: 100%; margin: auto; }
 .tree .head .branches b { top: 24px; }
 .tree .leaf { display: grid; grid-template-columns: minmax(0, 1fr) var(--lanes) minmax(0, 1fr); margin-top: calc(0px - var(--su)); padding-inline: 24px; }
-.tree .leaf > .card { grid-area: 1 / 1; margin-block: calc(9px + var(--dy)) 9px; border-top: 6px solid var(--c); }
+.tree .leaf > .card { grid-area: 1 / 1; min-height: 128px; margin-block: calc(9px + var(--dy)) 9px; border-top: 6px solid var(--c); }
 .tree .leaf.dx > .card { grid-column: 3; }
 .tree .card::after { content: ""; position: absolute; top: 29px; left: calc(100% + 2px); width: calc(var(--lanes) * var(--n) - 2px); height: 4px; background: var(--c); }
 .tree .dx > .card::after { left: auto; right: calc(100% + 2px); width: calc(var(--lanes) * (1 - var(--n)) - 2px); }
@@ -670,7 +664,6 @@ summary .quiet { font-weight: 400; }
   .masthead { gap: 14px; }
   .masthead .emblem { width: 56px; height: 56px; }
   .masthead .t .px { width: calc(var(--w) * 3px); }
-  .newsletter-cover { margin-left: var(--rail); }
 }
 
 @media (max-width: 700px) {

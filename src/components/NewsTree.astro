@@ -6,7 +6,7 @@ import ThemeImage from './ThemeImage.astro';
 import type { Post } from '../lib/posts';
 import type { Copy } from '../lib/languages';
 import type { Lane } from '../lib/tree';
-import { place } from '../lib/tree';
+import { place } from '../lib/place.js';
 
 interface Props { day: string; posts: Post[]; lanes: Lane[]; keyOf: (post: Post) => string; level: 3 | 4; lang: string; t: Copy }
 const { day, posts, lanes, keyOf, level, lang, t } = Astro.props;
