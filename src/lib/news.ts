@@ -20,6 +20,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
 
   const item = ({ url, sourceUrl, title, summary, day, provider, release, html }: Entry) => {
     const li = document.createElement('li');
+    li.className = 'card'; // la stessa cornice delle notizie sulla linea, con la linguetta nell'angolo
     const heading = document.createElement('h3');
     const link = document.createElement('a');
     const text = document.createElement('p');
@@ -101,6 +102,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
     }
     list.replaceChildren(...found.slice(0, most).map(item));
     list.hidden = !found.length;
+    form.closest('.flow')!.classList.toggle('searching', found.length > 0); // il pesce non passa sui risultati
     for (const part of rest) part.hidden = found.length > 0;
     status.textContent = message;
   }

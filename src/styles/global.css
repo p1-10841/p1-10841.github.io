@@ -502,6 +502,7 @@ html:not(.js) .flow:has(.newsletter-cover) .track { display: none; }
 .post-provider + h1 { margin-top: 4px; }
 .search { margin-top: 20px; }
 html:not(.js) .search { display: none; }
+.flow.searching .track { display: none; }
 .search .bar { display: flex; gap: 8px; }
 .search .filter { position: relative; flex: none; border: 0; }
 .search .filter > summary { justify-content: center; width: 46px; height: 100%; min-height: 0; border: 2px solid var(--edge); background: var(--shade); }
