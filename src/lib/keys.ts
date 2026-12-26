@@ -40,7 +40,7 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
   function power(value: boolean) {
     on = value;
     if (toggle) toggle.checked = on;
-    document.documentElement.classList.toggle('nokeys', !on); // senza tasti, niente suggerimenti
+    document.documentElement.classList.toggle('keyson', on); // i suggerimenti compaiono solo a tasti attivi
     try { if (on) localStorage.removeItem('keys'); else localStorage.setItem('keys', 'off'); } catch { /* vale per questa pagina */ }
     wait('');
   }
