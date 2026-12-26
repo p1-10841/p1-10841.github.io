@@ -74,6 +74,7 @@ function measure() {
   const nodes = [...flow.querySelectorAll('.row:not([hidden]) .n:not(details:not([open]) *)')].map((el) => ({
     y: middle(el), lane: ['w', 'r', 'p'].find((lane) => el.classList.contains(lane))!,
   }));
+  if (!nodes.length) { stops = []; return; }
   const list: Stop[] = [...nodes];
   for (const el of flow.querySelectorAll<HTMLElement>('.t')) {
     const y = middle(el.querySelector('.ink')!);

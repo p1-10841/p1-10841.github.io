@@ -25,13 +25,12 @@ const cover = magi
     : undefined;
 const about = (t.newsAbout as Record<string, string>)[section.topic];
 const [today, ...before] = byDay(posts);
-// Le famiglie: i fornitori dove ci sono, altrimenti quelle della sezione, ricavate dai temi.
-const families = section.providers.length
-  ? sections.filter(({ slug }) => section.slugs.includes(slug)).map(({ slug, provider }) => ({ key: slug, label: provider!.name }))
-  : section.families ?? [];
-const keyOf = (post: Post) => section.providers.length
-  ? sectionOf(post)!.slug
-  : families.find((family) => family.key === post.data.family)?.key ?? families[0].key;
+// Le famiglie: quelle della sezione, ricavate dai temi, altrimenti una per ogni fonte del tema.
+const families = section.families
+  ?? sections.filter(({ slug }) => section.slugs.includes(slug)).map(({ slug, title, provider }) => ({ key: slug, label: provider?.name ?? title }));
+const keyOf = (post: Post) => section.families
+  ? families.find((family) => family.key === post.data.family)?.key ?? families[0].key
+  : sectionOf(post)!.slug;
 const branches = lanes(families, posts.map((post) => ({ key: keyOf(post), day: dayOf(post) })));
 ---
 <Shell title={`${section.title}, Mattia Bruscia`} description={`${t.news}: ${section.topicName}`} code={code} sub={`news/${section.topic}/`}>
@@ -49,7 +48,6 @@ const branches = lanes(families, posts.map((post) => ({ key: keyOf(post), day: d
         <ThemeImage name={section.image} />
         <div>
           <h2 class="t" lang={section.lang}><span class="sr">{section.title}</span><span class="ink" aria-hidden="true"><PixelText text={section.title} /></span></h2>
-          {section.subtitle && <p class="magi-subtitle" lang="en">{section.subtitle}</p>}
           {today && <p><time datetime={today.day}>{dayName(today.day, code)}</time></p>}
         </div>
       </div>}
@@ -72,7 +70,7 @@ const branches = lanes(families, posts.map((post) => ({ key: keyOf(post), day: d
         </details>
       </div>
     ))}
-    <div class="track" aria-hidden="true"><div class="veil"></div><div class="diver w" set:html={puffer} /></div>
+    {today && <div class="track" aria-hidden="true"><div class="veil"></div><div class="diver w" set:html={puffer} /></div>}
   </div>
   <script>import '../lib/news';</script>
 </Shell>

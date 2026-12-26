@@ -46,8 +46,9 @@ test('si riconosce un collegamento che porta a un rilascio', () => {
     'https://claude.com/changelog',
     'https://help.openai.com/en/articles/9624314-model-release-notes#:~:text=Retiring',
     'https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes',
+    'https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md',
   ]) assert.equal(isRelease(url), true, url);
-  for (const url of ['https://openai.com/index/a-story/', 'https://www.anthropic.com/research/tools', 'https://example.com/press-releases-are-not', '', undefined]) {
+  for (const url of ['https://openai.com/index/a-story/', 'https://www.anthropic.com/research/tools', 'https://example.com/press-releases-are-not', 'https://www.ftc.gov/news-events/news/press-releases/2026/12/example', 'https://example.com/news-releases/data-breach', '', undefined]) {
     assert.equal(isRelease(url), false, String(url));
   }
 });

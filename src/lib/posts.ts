@@ -6,11 +6,11 @@ import type { Family } from './tree';
 export interface Provider { name: string; image: string }
 export interface Section {
   slug: string; title: string; topic: string; topicName: string; image: string;
-  byline: string; lang: string; subtitle?: string; showEmpty?: boolean; provider?: Provider; families?: Family[];
+  byline: string; lang: string; showEmpty?: boolean; provider?: Provider; families?: Family[];
 }
 export interface Topic {
   slug: string; title: string; topic: string; topicName: string; image: string;
-  lang: string; subtitle?: string; showEmpty?: boolean; slugs: string[]; providers: Provider[]; families?: Family[];
+  lang: string; showEmpty?: boolean; slugs: string[]; providers: Provider[]; families?: Family[];
 }
 export const sections: Section[] = configured;
 export const topics: Topic[] = [...new Set(sections.map(({ topic }) => topic))].map((topic) => {
