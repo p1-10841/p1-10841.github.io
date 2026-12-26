@@ -592,6 +592,11 @@ details .news { margin: 4px 0 24px; }
 .tree .leaf > .card { grid-area: 1 / 1; margin-block: calc(9px + var(--dy)) 9px; border-top: 6px solid var(--c); }
 .tree .leaf.dx > .card { grid-column: 3; }
 .tree .card::after { content: ""; position: absolute; top: 29px; left: calc(100% + 2px); width: calc(var(--lanes) * var(--n) - 2px); height: 4px; background: var(--c); }
+/* Aperta, la scheda si allarga fino all'altro lato e passa sopra i rami; le vicine non le salgono addosso. */
+.tree .leaf > .card:has(.news-more[open]) { grid-column: 1 / -1; position: relative; z-index: 2; margin-inline: 0; }
+.tree .leaf > .card:has(.news-more[open])::after { display: none; }
+.tree .leaf:has(.news-more[open]), .tree .leaf:has(.news-more[open]) + .leaf { margin-top: 0; }
+.tree:has(.card .news-more[open]) .diver { z-index: 1; }
 .tree .dx > .card::after { left: auto; right: calc(100% + 2px); width: calc(var(--lanes) * (1 - var(--n)) - 2px); }
 .family { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; }
 .family .emblem { width: 32px; height: 32px; }
