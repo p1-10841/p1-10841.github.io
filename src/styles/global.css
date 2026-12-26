@@ -501,8 +501,11 @@ html:not(.js) .flow:has(.newsletter-cover) .track { display: none; }
 .post-provider + h1 { margin-top: 4px; }
 .search { margin-top: 20px; }
 html:not(.js) .search { display: none; }
-.search label { display: block; margin-bottom: 4px; }
-.search input { width: 100%; padding: 9px 12px; border: 2px solid var(--edge); border-radius: 0; background: var(--shade); color: inherit; font: inherit; }
+.search .field { display: flex; align-items: center; gap: 10px; padding-inline: 12px; border: 2px solid var(--edge); background: var(--shade); }
+.search .field:focus-within { outline: 2px solid var(--violet); outline-offset: 2px; }
+.search svg { flex: none; fill: var(--quiet); shape-rendering: crispEdges; }
+.search input { flex: 1; min-width: 0; padding: 9px 0; border: 0; border-radius: 0; outline: 0; background: none; color: inherit; font: inherit; }
+.search input::placeholder { color: var(--quiet); }
 .search [role="status"] { margin-top: 6px; }
 .search [role="status"]:empty { display: none; }
 .news { margin-top: 12px; padding: 0; list-style: none; }

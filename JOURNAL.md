@@ -49,3 +49,5 @@ Sotto ogni notizia una freccia apre nella carta il testo completo del database, 
 Il menu ha tre rami: Portfolio, Newsletters e Playbooks (prima «Guide e tutorial»). L’etichetta «News» non c’è più.
 
 La descrizione delle newsletter si scrive da sola, come il testo di «Chi sono».
+
+La ricerca nelle notizie è una barra sola, con una lente a pixel e il suggerimento al suo interno.
