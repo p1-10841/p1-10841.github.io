@@ -522,10 +522,20 @@ html:not(.js) .search { display: none; }
 .news > li { position: relative; }
 .found .release + h3 { padding-inline-end: 90px; }
 .release { position: absolute; top: 14px; right: 14px; padding: 1px 8px; border: 2px dashed var(--violet); color: var(--violet); font-size: 12px; font-weight: 700; line-height: 18px; }
+/* La notizia si apre da una linguetta viola nell'angolo, come una pagina piegata. */
 .news-more { border: 0; margin-top: 8px; }
-.news-more > summary { justify-content: center; min-height: 32px; color: var(--quiet); }
-.news-more > summary span { font-size: 28px; line-height: 1; }
-.news-more[open] > summary span { transform: rotate(180deg); }
+.news-more > summary { justify-content: flex-start; width: 40px; min-height: 40px; }
+.news-more > summary:hover { background: none; }
+.news-more > summary::before { content: ""; width: 30px; height: 30px; align-self: flex-end; background: var(--violet); clip-path: polygon(0 0, 100% 100%, 0 100%); transition: width 0.15s steps(3), height 0.15s steps(3); }
+.news-more > summary:is(:hover, :focus-visible)::before { width: 40px; height: 40px; }
+.news-more > summary span { display: none; }
+.card:has(.news-more) { padding-bottom: 34px; }
+.card .news-more > summary { position: absolute; bottom: 0; left: 0; }
+/* Sempre verso la linea: la carta a sinistra ha la linguetta a destra. */
+@media (min-width: 701px) {
+  .tree .leaf.sx > .card .news-more > summary { left: auto; right: 0; justify-content: flex-end; }
+  .tree .leaf.sx > .card .news-more > summary::before { clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+}
 .news-body { overflow-wrap: anywhere; }
 .news-body > * { margin-top: 8px; }
 .news-body :is(h2, h3) { margin-top: 14px; font-size: 15px; }

@@ -51,5 +51,6 @@ Il menu ha tre rami: Portfolio, Newsletters e Playbooks (prima «Guide e tutoria
 La descrizione delle newsletter si scrive da sola, come il testo di «Chi sono».
 
 La ricerca nelle notizie è una barra sola, con una lente a pixel e il suggerimento al suo interno.
+Al posto della freccia, una linguetta viola nell’angolo della carta apre la notizia.
 
 Aprendo una notizia, la carta si allarga fino all’altro lato della linea.
