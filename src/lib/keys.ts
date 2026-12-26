@@ -115,8 +115,9 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
     found = query ? search(commands, query) as Command[] : commands.map(({ entry }) => entry as Command);
     // Chi scrive il nome intero di un comando lo trova per primo, anche se altre voci somigliano; «l» vale «lang».
     const name = query.toLowerCase() === 'l' ? 'lang' : query.toLowerCase();
-    const exact = commands.map(({ entry }) => entry as Command).find(({ title }) => title === name);
-    if (exact) found = [exact, ...found.filter(({ title }) => title !== name)];
+    const all: Command[] = commands.map(({ entry }: { entry: unknown }) => entry as Command);
+    const exact = all.find(({ title }) => title === name);
+    if (exact) found = [exact, ...found.filter((command: Command) => command.title !== name)];
     chosen = Math.min(chosen, Math.max(0, found.length - 1));
     list!.replaceChildren(...found.map(({ title, run }, i) => {
       const item = document.createElement('li');
