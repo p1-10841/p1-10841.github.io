@@ -1,6 +1,6 @@
 import { prepare, search } from './search.js';
 
-interface Entry { url: string; sourceUrl?: string; title: string; summary?: string; text: string; day: string; provider?: { name: string; image: string } }
+interface Entry { url: string; sourceUrl?: string; title: string; summary?: string; text: string; day: string; provider?: { name: string; image: string }; release?: string }
 const most = 30;
 
 for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
@@ -15,7 +15,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
     .then((entries: Entry[]) => prepare(entries))
     .catch((error) => { index = undefined; throw error; });
 
-  const item = ({ url, sourceUrl, title, summary, day, provider }: Entry) => {
+  const item = ({ url, sourceUrl, title, summary, day, provider, release }: Entry) => {
     const li = document.createElement('li');
     const heading = document.createElement('h3');
     const link = document.createElement('a');
@@ -46,6 +46,17 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
       name.textContent = provider.name;
       badge.append(img, name);
       link.append(badge);
+    }
+    if (release) {
+      const tag = document.createElement('span');
+      tag.className = 'release';
+      tag.dir = 'ltr';
+      tag.textContent = release;
+      const spoken = document.createElement('span');
+      spoken.className = 'sr';
+      spoken.textContent = `${form.dataset.release} `;
+      tag.prepend(spoken);
+      link.append(tag);
     }
     link.append(heading, text, time);
     li.append(link);

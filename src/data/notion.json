@@ -14,8 +14,14 @@
         "title": "Titolo",
         "date": "Data notizia",
         "id": "ID notizia",
-        "summary": "Riassunto"
+        "summary": "Riassunto",
+        "themes": "Temi"
       },
+      "families": [
+        { "key": "falle", "label": "Falle", "image": "bug" },
+        { "key": "chiavi", "label": "Chiavi e firme", "image": "key", "match": ["crittografia", "post-quantum", "ietf", "firme", "jose", "cose", "standard"] },
+        { "key": "dati", "label": "Dati", "image": "privacy", "match": ["divulgazione-dati"] }
+      ],
       "keep": [
         "Cosa cambia",
         "Aggiornamenti e fonti",

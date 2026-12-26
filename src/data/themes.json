@@ -544,5 +544,89 @@
    ".ddddddd.dddddd.",
    "................"
   ]
+ },
+ "anthropic": {
+  "label": "Anthropic (Melchior)",
+  "rows": [
+   "................",
+   ".......dd.......",
+   ".......dd.......",
+   "..dd...dd...dd..",
+   "...dd..dd..dd...",
+   "....dd.dd.dd....",
+   ".....dddddd.....",
+   ".dddddddddddddd.",
+   ".dddddddddddddd.",
+   ".....dddddd.....",
+   "....dd.dd.dd....",
+   "...dd..dd..dd...",
+   "..dd...dd...dd..",
+   ".......dd.......",
+   ".......dd.......",
+   "................"
+  ]
+ },
+ "openai": {
+  "label": "OpenAI (Balthasar)",
+  "rows": [
+   "................",
+   "......dddd......",
+   "....dd....dd....",
+   "...d..dddd..d...",
+   "..d..d....d..d..",
+   ".d..d..dd..d..d.",
+   ".d.d..d..d..d.d.",
+   ".d.d.d....d.d.d.",
+   ".d.d.d....d.d.d.",
+   ".d.d..d..d..d.d.",
+   ".d..d..dd..d..d.",
+   "..d..d....d..d..",
+   "...d..dddd..d...",
+   "....dd....dd....",
+   "......dddd......",
+   "................"
+  ]
+ },
+ "google": {
+  "label": "Google (Casper)",
+  "rows": [
+   "................",
+   ".....dddddd.....",
+   "...dddddddddd...",
+   "..ddd......ddd..",
+   "..dd........dd..",
+   ".dd.............",
+   ".dd.............",
+   ".dd.....ddddddd.",
+   ".dd.....ddddddd.",
+   ".dd..........dd.",
+   "..dd........dd..",
+   "..ddd......ddd..",
+   "...dddddddddd...",
+   ".....dddddd.....",
+   "................",
+   "................"
+  ]
+ },
+ "release": {
+  "label": "note di rilascio",
+  "rows": [
+   "................",
+   "..dddddddd......",
+   "..dllllllld.....",
+   "..dlllllllld....",
+   "..dllddllllld...",
+   "..dllddlllllld..",
+   "..dllllllllllld.",
+   "..dllllllllllld.",
+   "..dlllllllllld..",
+   "..dllllllllld...",
+   "..dlllllllld....",
+   "..dllllllld.....",
+   "..dllllllld.....",
+   "..ddddddddd.....",
+   "................",
+   "................"
+  ]
  }
 }

@@ -1,0 +1,12 @@
+---
+// Il tratto delle linee in una riga: il tronco al centro e i rami vivi.
+import type { Lane } from '../lib/tree';
+
+interface Props { lanes: Lane[] }
+const { lanes } = Astro.props;
+---
+<div class="branches" aria-hidden="true">
+  <i class="trunk"></i>
+  {lanes.map((lane) => <i style={`left:${lane.x / 1.6}%;background:${lane.color}`}></i>)}
+  <slot />
+</div>

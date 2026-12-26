@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { isRelease, releaseNumber } from '../../../lib/sources.mjs';
 import { dayOf, newsSource, inTopic, plainText, published, sectionOf, topics, type Post } from '../../../lib/posts';
 
 export async function getStaticPaths() {
@@ -11,5 +12,5 @@ export async function getStaticPaths() {
 
 /** In produzione si indicizzano solo le notizie pubblicate. */
 export const GET: APIRoute<{ posts: Post[] }> = ({ props }) => Response.json(props.posts.map((post) => ({
-  url: `/posts/${post.id}/`, sourceUrl: newsSource(post), title: post.data.title, summary: post.data.summary, day: dayOf(post), text: plainText(post.body ?? ''), provider: sectionOf(post)?.provider,
+  url: `/posts/${post.id}/`, sourceUrl: newsSource(post), title: post.data.title, summary: post.data.summary, day: dayOf(post), text: plainText(post.body ?? ''), provider: sectionOf(post)?.provider, release: isRelease(newsSource(post)) ? releaseNumber(newsSource(post), post.data.title) || '◆' : '',
 })));

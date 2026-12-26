@@ -3,7 +3,7 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { primarySource } from '../src/lib/sources.mjs';
-import { escapeHtml, firstSentences, publicText, renderBody, slug } from './notion-text.mjs';
+import { escapeHtml, familyOf, firstSentences, publicText, renderBody, slug } from './notion-text.mjs';
 
 const token = process.env.NOTION_TOKEN;
 if (!token) throw new Error('NOTION_TOKEN is missing');
@@ -123,7 +123,8 @@ for (const section of sections) {
     names.add(name);
     const brief = summary || firstSentences(blocks);
     const primary = primarySource(post + sourceLink, officialSource);
-    const front = `---\ntitle: ${JSON.stringify(title)}\n${brief && `summary: ${JSON.stringify(brief)}\n`}${primary ? `sourceUrl: ${JSON.stringify(primary)}\n` : ''}date: ${date}\nlang: ${section.lang}\n---\n`;
+    const family = familyOf((page.properties[properties.themes]?.multi_select ?? []).map((theme) => theme.name), section.families);
+    const front = `---\ntitle: ${JSON.stringify(title)}\n${brief && `summary: ${JSON.stringify(brief)}\n`}${primary ? `sourceUrl: ${JSON.stringify(primary)}\n` : ''}date: ${date}\nlang: ${section.lang}\n${family ? `family: ${family}\n` : ''}---\n`;
     await writeFile(`${folder}/${name}.md`, `${front}\n${post}${sourceLink}\n`);
   }
   console.log(`${section.slug}: ${names.size} published`);

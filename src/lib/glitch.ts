@@ -79,6 +79,34 @@ function turn(): Effect {
 }
 const effect = turn();
 
+// Sui comandi il disturbo è piccolo, e ogni volta di una natura diversa.
+const NUDGES: Keyframe[][] = [
+  // Due fasce che scivolano di lato.
+  [{ clipPath: 'inset(0 0 55% 0)', transform: 'translateX(-3px)' }, { clipPath: 'inset(50% 0 0 0)', transform: 'translateX(3px)' }, { clipPath: 'none', transform: 'none' }],
+  // Colori che si separano.
+  [{ filter: 'drop-shadow(2px 0 var(--violet)) drop-shadow(-2px 0 var(--green))' }, { filter: 'drop-shadow(-2px 0 var(--violet)) drop-shadow(2px 0 var(--green))' }, { filter: 'none' }],
+  // Sbanda.
+  [{ transform: 'skewX(-9deg)' }, { transform: 'skewX(7deg)' }, { transform: 'none' }],
+  // Lampeggia.
+  [{ filter: 'invert(1)' }, { filter: 'none' }, { opacity: 0.3 }, { opacity: 1 }],
+  // Si schiaccia e si allunga.
+  [{ transform: 'scaleY(0.75)' }, { transform: 'scaleY(1.15) translateY(-1px)' }, { transform: 'none' }],
+];
+
+/** Ogni tanto, senza un ritmo, uno dei comandi in vista si disturba. */
+export function scatter(selector: string, calm: MediaQueryList) {
+  window.setTimeout(() => {
+    if (!document.hidden && !calm.matches) {
+      const seen = [...document.querySelectorAll<HTMLElement>(selector)].filter((el) => {
+        const { top, bottom, width } = el.getBoundingClientRect();
+        return width > 0 && bottom > 0 && top < innerHeight && el.checkVisibility?.() !== false;
+      });
+      if (seen.length) pick(seen).animate(pick(NUDGES).map((frame) => ({ easing: 'step-end', ...frame })), { duration: int(200, 380) });
+    }
+    scatter(selector, calm);
+  }, int(500, 2600));
+}
+
 export class Glitch {
   private timer = 0;
 

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
-import { firstSentences, publicText } from '../scripts/notion-text.mjs';
+import { familyOf, firstSentences, publicText } from '../scripts/notion-text.mjs';
 
 const { sections: [section] } = JSON.parse(await readFile('src/data/notion.json', 'utf8'));
 const h = (level, text) => `<h${level} color="blue">\n${text}\n</h${level}>`;
@@ -352,7 +352,7 @@ test('lo script scrive i post e ferma quelli privati senza dirne il testo', asyn
   assert.match(await readFile(join(folder, 'cve-8.md'), 'utf8'), /^summary: "Due frasi scritte a mano\."$/m);
   assert.match(stdout, /page p9 names a private term/);
   assert.equal(await readFile(join(folder, 'cve-2026-1.md'), 'utf8'), [
-    '---\ntitle: "Uno: \\"prova\\""\nsummary: "Testo."\ndate: 2026-12-16\nlang: it\n---\n', '<h2>Cosa cambia</h2>', '<p>Testo.</p>',
+    '---\ntitle: "Uno: \\"prova\\""\nsummary: "Testo."\ndate: 2026-12-16\nlang: it\nfamily: falle\n---\n', '<h2>Cosa cambia</h2>', '<p>Testo.</p>',
     '<img src="/notion/cyber-news-cve-2026-1-1.png" alt="Fonte: BC">',
     '<img src="/notion/cyber-news-cve-2026-1-2.png" alt="Figura [1] &amp; &quot;C:\\.ssh&quot;">',
     '<img src="/notion/cyber-news-cve-2026-1-3.png" alt="Figura [2]">', '',
@@ -443,4 +443,12 @@ test('solo una nuova raccolta in attivazione può non essere ancora connessa', a
   assert.deepEqual(await readdir(join(cwd, 'src/content/posts/magi-google')), []);
   assert.match(stdout, /cyber-news: 2 published/);
   await assert.rejects(run({ BROKEN_AI: 'anthropic' }), /Notion answered 401/);
+});
+
+test('la famiglia di una notizia viene dai suoi temi', () => {
+  assert.equal(familyOf(['linux', 'post-quantum'], section.families), 'chiavi');
+  assert.equal(familyOf(['divulgazione-dati'], section.families), 'dati');
+  assert.equal(familyOf(['docker'], section.families), 'falle');
+  assert.equal(familyOf([], section.families), 'falle');
+  assert.equal(familyOf(['docker']), undefined);
 });

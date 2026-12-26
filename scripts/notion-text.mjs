@@ -170,6 +170,10 @@ function prose(raw) {
   return list ? `<${list}><li>${content.join('</li><li>')}</li></${list}>` : `<p>${content[0]}</p>`;
 }
 
+/** La famiglia di una notizia: la prima che ha uno dei suoi temi, altrimenti quella senza elenco. */
+export const familyOf = (themes, families = []) =>
+  (families.find(({ match }) => match?.some((theme) => themes.includes(theme))) ?? families.find(({ match }) => !match))?.key;
+
 export function renderBody(blocks, copied) {
   const kept = [];
   let limit = 0;

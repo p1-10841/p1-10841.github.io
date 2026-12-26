@@ -66,6 +66,15 @@ Ogni ora `site.yml` lancia `scripts/notion.mjs`, che scarica tutte le voci trann
 - **La chiave** `NOTION_TOKEN` sta nei segreti di Actions, è di sola lettura e arriva solo al passo che scarica le notizie.
 - GitHub spegne le corse a orario dopo 60 giorni senza attività nel repository: si riaccendono dalla scheda Actions.
 
+## Timeline a rami delle notizie
+
+Nelle pagine dei temi la linea sta al centro, con un ramo per famiglia (`News.astro`, `NewsTree.astro`, `src/lib/tree.ts`).
+
+- **Famiglie:** in Zero Day vengono dai «Temi» di Notion (`families` in `notion.json`; la prima senza `match` è quella di ripiego); in Magi System sono i fornitori.
+- **Etichette:** ogni etichetta ha la sua immagine a pixel in `themes.json` (scelta di Mattia). Un’etichetta nuova arriva con il suo disegno.
+- **Rilasci:** una notizia il cui link porta a un rilascio (`isRelease` in `src/lib/sources.mjs`) mostra in alto a destra il numero di versione, senza parole (`releaseNumber`); senza numero, un piccolo rombo.
+- **Rami:** ognuno nasce dal tronco nel giorno della sua prima notizia e sale fino a oggi. I giorni chiusi non hanno linea.
+
 ## Messaggi
 
 Il modulo invia a Formspree (indirizzo in `site.json`), che inoltra per email. Il piano gratuito accetta 50 invii al mese.

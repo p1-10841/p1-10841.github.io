@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { citedSources } from '../src/lib/sources.mjs';
+import { citedSources, isRelease, releaseNumber } from '../src/lib/sources.mjs';
 
 const post = (body, draft = false) => ({ body, data: { draft } });
 test('le fonti pubbliche si raggruppano per dominio e per organizzazione GitHub', () => {
@@ -37,4 +37,25 @@ test('la notizia punta alla fonte esplicita o al primo bollettino pubblico', asy
   assert.equal(primarySource(body, 'javascript:alert(1)'), 'https://vendor.example/advisory?a=1&b=2');
   assert.equal(primarySource('<h2>Cosa cambia</h2><a href="https://vendor.example/update">Source</a>'), 'https://vendor.example/update');
   assert.equal(primarySource('<p>No link</p>'), undefined);
+});
+
+test('si riconosce un collegamento che porta a un rilascio', () => {
+  for (const url of [
+    'https://github.com/openai/codex/releases/tag/rust-v0.180.0',
+    'https://antigravity.google/releases',
+    'https://claude.com/changelog',
+    'https://help.openai.com/en/articles/9624314-model-release-notes#:~:text=Retiring',
+    'https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes',
+  ]) assert.equal(isRelease(url), true, url);
+  for (const url of ['https://openai.com/index/a-story/', 'https://www.anthropic.com/research/tools', 'https://example.com/press-releases-are-not', '', undefined]) {
+    assert.equal(isRelease(url), false, String(url));
+  }
+});
+
+test('il numero di un rilascio viene dal tag o dalla fine del titolo', () => {
+  assert.equal(releaseNumber('https://github.com/openai/codex/releases/tag/rust-v0.180.0', 'Codex CLI'), '0.180.0');
+  assert.equal(releaseNumber('https://github.com/anthropics/claude-code/releases/tag/v2.1.358', 'x'), '2.1.358');
+  assert.equal(releaseNumber('https://antigravity.google/releases', 'Antigravity 1.4.2'), '1.4.2');
+  assert.equal(releaseNumber('https://help.openai.com/en/articles/1-model-release-notes', 'Retiring GPT-5.6 Sol in Codex'), '');
+  assert.equal(releaseNumber('https://openai.com/index/a-story/', 'Story 1.0'), '');
 });

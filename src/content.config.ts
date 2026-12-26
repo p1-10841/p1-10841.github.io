@@ -11,6 +11,7 @@ const posts = defineCollection({
     summary: z.string().optional(),
     source: z.string().optional(),
     sourceUrl: z.string().url().optional(),
+    family: z.string().optional(),
     url: z.string().url().optional(),
     lang: z.string().default('en'),
     draft: z.boolean().default(false),
