@@ -109,7 +109,7 @@ section[id] { scroll-margin-top: 0; }
 .row { display: grid; grid-template-columns: minmax(0, 1fr) var(--rail); }
 .body { padding: 14px 40px 18px 48px; }
 .body > * { max-width: 78ch; }
-.body > ul li + li { margin-top: 6px; }
+.body > ul > li + li { margin-top: 6px; }
 .body .when { display: none; }
 .t { padding-top: 34px; margin-bottom: 14px; color: var(--violet); }
 #about .t, #method .t, #skills .t { margin-bottom: 32px; }
@@ -515,7 +515,7 @@ html:not(.js) .search { display: none; }
 .search [role="status"] { margin-top: 6px; }
 .search [role="status"]:empty { display: none; }
 .news { margin-top: 12px; padding: 0; list-style: none; }
-.body > .news li + li, .news li + li { margin-top: 18px; }
+.body > .news > li + li, .news > li + li { margin-top: 18px; }
 .news p, .card p { margin-top: 4px; }
 .card { position: relative; padding: 16px 20px 18px; border: 2px solid var(--edge); background: var(--shade); }
 /* Nelle newsletter la testa prende tutta la larghezza, anche la colonna della linea. */
@@ -543,10 +543,11 @@ html:not(.js) .search { display: none; }
   .tree .leaf.sx > .card .news-more > summary { left: auto; right: 0; justify-content: flex-end; }
   .tree .leaf.sx > .card .news-more > summary::before { clip-path: polygon(100% 0, 100% 100%, 0 100%); }
 }
-.news-body { overflow-wrap: anywhere; }
+.news-body { padding-bottom: 6px; overflow-wrap: anywhere; }
 .news-body > * { margin-top: 8px; }
 .news-body :is(h2, h3) { margin-top: 14px; font-size: 15px; }
 .news-body :is(ul, ol) { padding-inline-start: 20px; }
+.news-body ul { list-style: square; }
 .news-body img { max-width: 100%; height: auto; }
 .news-body pre { padding: 10px; overflow: auto; }
 .card .news-body a, .news .news-body a { text-decoration: underline; }
@@ -637,7 +638,7 @@ summary .quiet { font-weight: 400; }
   .tree .head .branches, .tree .roots { margin: 0; }
   .tree .leaf { grid-template-columns: var(--lanes) minmax(0, 1fr); margin-top: 0; padding-inline: 0 12px; }
   .tree .leaf > .branches { grid-area: 1 / 1; }
-  .tree .leaf > .card { grid-column: 2; margin-inline-start: 12px; padding: 14px; }
+  .tree .leaf > .card { grid-column: 2; margin-inline-start: 12px; padding-top: 14px; padding-inline: 14px; }
   .card .release { margin: 0 0 4px 12px; }
   .tree .leaf > .card::after { left: auto; right: calc(100% + 2px); width: calc(var(--lanes) * (1 - var(--n)) + 10px); }
   .tree .day > details > summary { padding-inline: calc(var(--lanes) + 12px) 12px; }
