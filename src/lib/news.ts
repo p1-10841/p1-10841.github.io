@@ -4,7 +4,8 @@ interface Entry { url: string; sourceUrl?: string; title: string; summary?: stri
 const most = 30;
 
 for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
-  const input = form.querySelector('input')!;
+  const input = form.querySelector<HTMLInputElement>('input[type="search"]')!;
+  const boxes = [...form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
   const status = form.querySelector('[role="status"]')!;
   const list = form.nextElementSibling as HTMLUListElement;
   // Mentre si cerca, i risultati prendono il posto dei giorni.
@@ -86,7 +87,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
     let message = '';
     if (query) {
       try {
-        found = search(await load(), query) as Entry[];
+        found = search(await load(), query, boxes.filter((box) => box.checked).map((box) => box.value)) as Entry[];
         message = found.length ? (found.length > most ? `${most} / ${found.length}` : String(found.length)) : form.dataset.none!;
       } catch {
         message = form.dataset.failed!;
@@ -100,6 +101,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
   }
   input.addEventListener('focus', () => { load().catch(() => {}); }, { once: true });
   input.addEventListener('input', run);
+  for (const box of boxes) box.addEventListener('change', run);
   form.addEventListener('submit', (event) => { event.preventDefault(); run(); });
   if (input.value) run(); // il browser può riproporre la ricerca di prima
 }

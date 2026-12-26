@@ -109,6 +109,7 @@
   "sourcesLatest": "أحدث استشهاد",
   "sourcesCount": "أخبار",
   "sourcesEmpty": "لا توجد مصادر بعد.",
+  "newsFilter": {"in": "ابحث في", "title": "العنوان", "summary": "الملخص", "text": "النص", "source": "المصدر", "category": "الفئة"},
   "newsOriginal": "المصدر الأصلي",
   "newsDetails": "التفاصيل",
   "newsRelease": "إصدار",

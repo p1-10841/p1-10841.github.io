@@ -502,11 +502,21 @@ html:not(.js) .flow:has(.newsletter-cover) .track { display: none; }
 .post-provider + h1 { margin-top: 4px; }
 .search { margin-top: 20px; }
 html:not(.js) .search { display: none; }
-.search .field { display: flex; align-items: center; gap: 10px; padding-inline: 12px; border: 2px solid var(--edge); background: var(--shade); }
+.search .bar { display: flex; gap: 8px; }
+.search .filter { position: relative; flex: none; border: 0; }
+.search .filter > summary { justify-content: center; width: 46px; height: 100%; min-height: 0; border: 2px solid var(--edge); background: var(--shade); }
+.search .filter svg { fill: var(--quiet); }
+.search .filter:has(input:checked) > summary, .search .filter[open] > summary { background: var(--violet); }
+.search .filter:has(input:checked) > summary svg, .search .filter[open] > summary svg { fill: var(--paper); }
+.search fieldset { position: absolute; z-index: 2; top: calc(100% + 4px); right: 0; width: max-content; margin: 0; padding: 8px 14px 10px; border: 2px solid var(--edge); background: var(--paper); }
+.search legend { float: left; width: 100%; font-weight: 700; }
+.search fieldset label { display: flex; align-items: center; gap: 8px; min-height: 36px; margin: 0; clear: both; cursor: pointer; }
+.search fieldset input { flex: none; margin: 0; accent-color: var(--violet); }
+.search .field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding-inline: 12px; border: 2px solid var(--edge); background: var(--shade); }
 .search .field:focus-within { outline: 2px solid var(--violet); outline-offset: 2px; }
 .search svg { flex: none; fill: var(--quiet); shape-rendering: crispEdges; }
-.search input { flex: 1; min-width: 0; padding: 9px 0; border: 0; border-radius: 0; outline: 0; background: none; color: inherit; font: inherit; }
-.search input::placeholder { color: var(--quiet); }
+.search input[type="search"] { flex: 1; min-width: 0; padding: 9px 0; border: 0; border-radius: 0; outline: 0; background: none; color: inherit; font: inherit; }
+.search input[type="search"]::placeholder { color: var(--quiet); }
 .search [role="status"] { margin-top: 6px; }
 .search [role="status"]:empty { display: none; }
 .news { margin-top: 12px; padding: 0; list-style: none; }

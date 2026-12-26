@@ -109,6 +109,7 @@
   "sourcesLatest": "Latest citation",
   "sourcesCount": "articles",
   "sourcesEmpty": "No sources yet.",
+  "newsFilter": {"in": "Search in", "title": "Title", "summary": "Summary", "text": "Text", "source": "Source", "category": "Category"},
   "newsOriginal": "Original source",
   "newsDetails": "Details",
   "newsRelease": "Release",

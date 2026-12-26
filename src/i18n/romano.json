@@ -112,6 +112,7 @@
   "sourcesLatest": "Ultima citazione",
   "sourcesCount": "notizie",
   "sourcesEmpty": "Ancora nessuna fonte.",
+  "newsFilter": {"in": "Cerca in", "title": "Titolo", "summary": "Riassunto", "text": "Testo", "source": "Fonte", "category": "Categoria"},
   "newsOriginal": "Fonte originale",
   "newsDetails": "Scheda",
   "newsRelease": "Rilascio",

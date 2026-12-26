@@ -44,20 +44,23 @@ function closeness(term, list, joined) {
 /** Prepara le voci `{ title, summary, text }` una volta sola. */
 export const prepare = (entries) => entries.map((entry) => ({
   entry,
-  fields: [[entry.title, 4], [entry.summary, 2], [entry.text, 1], [entry.provider?.name, 4]].map(([text, weight]) => {
+  fields: [['title', entry.title, 4], ['summary', entry.summary, 2], ['text', entry.text, 1],
+    ['source', entry.source, 4], ['category', entry.category ?? entry.provider?.name, 4]].map(([name, text, weight]) => {
     const list = [...new Set(words(text ?? ''))];
-    return { list, joined: words(text ?? '').join(''), weight };
+    return { name, list, joined: words(text ?? '').join(''), weight };
   }),
 }));
 
-/** Le voci che contengono tutte le parole cercate, dalla più vicina; a pari merito resta l'ordine dato. */
-export function search(prepared, query) {
+/** Le voci che contengono tutte le parole cercate, dalla più vicina; a pari merito resta l'ordine dato.
+ *  `only` limita i campi guardati; vuoto vuol dire tutti. */
+export function search(prepared, query, only = []) {
   const terms = words(query);
   if (!terms.length) return [];
   return prepared.map(({ entry, fields }) => {
     let score = 0;
     for (const term of terms) {
-      const best = Math.max(...fields.map(({ list, joined, weight }) => closeness(term, list, joined) * weight));
+      const looked = only.length ? fields.filter(({ name }) => only.includes(name)) : fields;
+      const best = Math.max(...looked.map(({ list, joined, weight }) => closeness(term, list, joined) * weight));
       if (!best) return null;
       score += best;
     }

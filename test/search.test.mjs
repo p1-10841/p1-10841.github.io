@@ -53,3 +53,12 @@ test('la ricerca nelle notizie Magi trova anche il nome del produttore', () => {
   assert.equal(search(items, 'Anthropic').length, 1);
   assert.equal(search(items, 'OpenAI')[0].title, 'Building agents');
 });
+
+test('il filtro limita i campi guardati; vuoto li guarda tutti', () => {
+  const list = prepare([{ title: 'Una falla', summary: '', text: 'riguarda curl', source: 'github.com', category: 'Chiavi' }]);
+  assert.equal(search(list, 'curl', []).length, 1);
+  assert.equal(search(list, 'curl', ['title']).length, 0);
+  assert.equal(search(list, 'curl', ['title', 'text']).length, 1);
+  assert.equal(search(list, 'github', ['source']).length, 1);
+  assert.equal(search(list, 'chiavi', ['category']).length, 1);
+});
