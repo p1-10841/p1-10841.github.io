@@ -82,7 +82,6 @@
   "newsSearch": "Search the news",
   "newsNone": "No news matches these words.",
   "newsFailed": "Search is not answering. Try again in a moment.",
-  "newsBefore": "Earlier days",
   "kindPost": "Post",
   "kindVideo": "Video",
   "kindLink": "Reference",
@@ -109,5 +108,10 @@
   "sourcesCount": "articles",
   "sourcesEmpty": "No sources yet.",
   "newsOriginal": "Original source",
-  "newsDetails": "Details"
+  "newsDetails": "Details",
+  "newsRelease": "Release",
+  "newsAbout": {
+    "cybersecurity": "Security flaws and their fixes: what happened, who is affected and what to update.",
+    "magi-system": "News about the models from Anthropic, OpenAI and Google, taken from their official sources."
+  }
 }

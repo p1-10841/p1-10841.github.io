@@ -82,7 +82,6 @@
   "newsSearch": "ابحث في الأخبار",
   "newsNone": "لا توجد أخبار بهذه الكلمات.",
   "newsFailed": "البحث لا يستجيب. حاول مجددًا بعد قليل.",
-  "newsBefore": "الأيام السابقة",
   "kindPost": "منشور",
   "kindVideo": "فيديو",
   "kindLink": "مرجع",
@@ -109,5 +108,10 @@
   "sourcesCount": "أخبار",
   "sourcesEmpty": "لا توجد مصادر بعد.",
   "newsOriginal": "المصدر الأصلي",
-  "newsDetails": "التفاصيل"
+  "newsDetails": "التفاصيل",
+  "newsRelease": "إصدار",
+  "newsAbout": {
+    "cybersecurity": "الثغرات الأمنية وإصلاحاتها: ما الذي يحدث، ومن المتأثر، وما الذي يجب تحديثه.",
+    "magi-system": "أخبار نماذج Anthropic وOpenAI وGoogle، من مصادرها الرسمية."
+  }
 }

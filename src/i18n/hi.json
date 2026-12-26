@@ -82,7 +82,6 @@
   "newsSearch": "समाचारों में खोजें",
   "newsNone": "इन शब्दों वाला कोई समाचार नहीं मिला।",
   "newsFailed": "खोज काम नहीं कर रही। थोड़ी देर में फिर कोशिश करें।",
-  "newsBefore": "पिछले दिन",
   "kindPost": "पोस्ट",
   "kindVideo": "वीडियो",
   "kindLink": "संदर्भ",
@@ -109,5 +108,10 @@
   "sourcesCount": "लेख",
   "sourcesEmpty": "अभी कोई स्रोत नहीं है।",
   "newsOriginal": "मूल स्रोत",
-  "newsDetails": "विवरण"
+  "newsDetails": "विवरण",
+  "newsRelease": "रिलीज़",
+  "newsAbout": {
+    "cybersecurity": "सुरक्षा खामियाँ और उनके सुधार: क्या हो रहा है, कौन प्रभावित है और क्या अपडेट करना है।",
+    "magi-system": "Anthropic, OpenAI और Google के मॉडलों की खबरें, उनके आधिकारिक स्रोतों से।"
+  }
 }

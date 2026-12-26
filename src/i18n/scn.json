@@ -82,7 +82,6 @@
   "newsSearch": "Cerca ntê nutizzi",
   "newsNone": "Nun c’è nenti cu sti paroli.",
   "newsFailed": "A ricerca nun arrispunni. Prova arrè tra tanticchia.",
-  "newsBefore": "I jorna prima",
   "kindPost": "Post",
   "kindVideo": "Video",
   "kindLink": "Riferimento",
@@ -112,5 +111,10 @@
   "sourcesCount": "notizie",
   "sourcesEmpty": "Ancora nessuna fonte.",
   "newsOriginal": "Fonte originale",
-  "newsDetails": "Scheda"
+  "newsDetails": "Scheda",
+  "newsRelease": "Rilascio",
+  "newsAbout": {
+    "cybersecurity": "Pirtusa di sicurizza e pezzi: chi succedi, a cu tocca e chi s’havi a aggiurnari.",
+    "magi-system": "Li nutizzî supra li mudelli di Anthropic, OpenAI e Google, pigghiati dî funti ufficiali."
+  }
 }

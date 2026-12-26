@@ -82,7 +82,6 @@
   "newsSearch": "Cirche jìnd’a le notìzie",
   "newsNone": "Non ge stè nudde cu ste parole.",
   "newsFailed": "La ricerche non responne. Prueve arrete tra picche.",
-  "newsBefore": "Le disce prime",
   "kindPost": "Post",
   "kindVideo": "Video",
   "kindLink": "Riferimento",
@@ -112,5 +111,10 @@
   "sourcesCount": "notizie",
   "sourcesEmpty": "Ancora nessuna fonte.",
   "newsOriginal": "Fonte originale",
-  "newsDetails": "Scheda"
+  "newsDetails": "Scheda",
+  "newsRelease": "Rilascio",
+  "newsAbout": {
+    "cybersecurity": "Buche de sicurezze e pezze: cè succede, a ci tocche e cè s’ha da aggiornà.",
+    "magi-system": "Le novità sus ai modelli de Anthropic, OpenAI e Google, pigghiate da le fonti ufficiali."
+  }
 }

@@ -1,15 +1,16 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { sections as configured } from '../data/notion.json';
 import { primarySource } from './sources.mjs';
+import type { Family } from './tree';
 
 export interface Provider { name: string; image: string }
 export interface Section {
   slug: string; title: string; topic: string; topicName: string; image: string;
-  byline: string; lang: string; subtitle?: string; showEmpty?: boolean; provider?: Provider;
+  byline: string; lang: string; showEmpty?: boolean; provider?: Provider; families?: Family[];
 }
 export interface Topic {
   slug: string; title: string; topic: string; topicName: string; image: string;
-  lang: string; subtitle?: string; showEmpty?: boolean; slugs: string[]; providers: Provider[];
+  lang: string; showEmpty?: boolean; slugs: string[]; providers: Provider[]; families?: Family[];
 }
 export const sections: Section[] = configured;
 export const topics: Topic[] = [...new Set(sections.map(({ topic }) => topic))].map((topic) => {

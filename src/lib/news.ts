@@ -1,6 +1,6 @@
 import { prepare, search } from './search.js';
 
-interface Entry { url: string; sourceUrl?: string; title: string; summary?: string; text: string; day: string; provider?: { name: string; image: string } }
+interface Entry { url: string; sourceUrl?: string; title: string; summary?: string; text: string; day: string; provider?: { name: string; image: string }; release?: string }
 const most = 30;
 
 for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
@@ -8,14 +8,14 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
   const status = form.querySelector('[role="status"]')!;
   const list = form.nextElementSibling as HTMLUListElement;
   // Mentre si cerca, i risultati prendono il posto dei giorni.
-  const rest = [...form.closest('.flow')!.querySelectorAll<HTMLElement>('.row:not(:has(.search))')];
+  const rest = [...form.closest('.flow')!.querySelectorAll('.top ~ *')];
   let index: Promise<ReturnType<typeof prepare>> | undefined;
   const load = () => index ??= fetch(form.dataset.index!)
     .then((response) => { if (!response.ok) throw new Error(String(response.status)); return response.json(); })
     .then((entries: Entry[]) => prepare(entries))
     .catch((error) => { index = undefined; throw error; });
 
-  const item = ({ url, sourceUrl, title, summary, day, provider }: Entry) => {
+  const item = ({ url, sourceUrl, title, summary, day, provider, release }: Entry) => {
     const li = document.createElement('li');
     const heading = document.createElement('h3');
     const link = document.createElement('a');
@@ -35,6 +35,17 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
     text.textContent = summary ?? '';
     time.className = 'quiet';
     time.dateTime = time.textContent = day;
+    if (release) {
+      const tag = document.createElement('span');
+      tag.className = 'release';
+      tag.dir = 'ltr';
+      tag.textContent = release;
+      const spoken = document.createElement('span');
+      spoken.className = 'sr';
+      spoken.textContent = `${form.dataset.release} `;
+      tag.prepend(spoken);
+      link.append(tag);
+    }
     if (provider) {
       const badge = document.createElement('span');
       badge.className = 'provider-badge';
@@ -74,7 +85,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
     }
     list.replaceChildren(...found.slice(0, most).map(item));
     list.hidden = !found.length;
-    for (const part of rest) part.hidden = found.length > 0;
+    for (const part of rest) part.toggleAttribute('hidden', found.length > 0);
     status.textContent = message;
   }
   input.addEventListener('focus', () => { load().catch(() => {}); }, { once: true });

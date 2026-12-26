@@ -6,7 +6,7 @@ Static site built with Astro 5 and plain CSS. No UI framework, no analytics.
 
 The site index has two branches. **Mattia** leads to the home page, where the timeline ends at **Study**, and **Deep dives** contains news by topic and **Guides and tutorials**.
 
-When published stories are available, **Deep dives → News → Cybersecurity** opens *Falle e toppe*, with security updates in Italian collected, written and published by an agent. The page opens on the latest day with stories, each with a title and a summary if available.
+When published stories are available, **Deep dives → News → Cybersecurity** opens *Zero Day*, with security updates in Italian collected, written and published by an agent. The page opens on the latest day with stories, each with a title and a summary if available.
 
 Open earlier days individually to see their stories. Each displayed story has a node on the timeline.
 

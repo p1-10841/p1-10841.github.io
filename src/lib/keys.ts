@@ -40,6 +40,7 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
   function power(value: boolean) {
     on = value;
     if (toggle) toggle.checked = on;
+    document.documentElement.classList.toggle('keyson', on); // i suggerimenti compaiono solo a tasti attivi
     try { if (on) localStorage.removeItem('keys'); else localStorage.setItem('keys', 'off'); } catch { /* vale per questa pagina */ }
     wait('');
   }
@@ -52,7 +53,7 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
   };
   /** Le notizie in vista: i risultati della ricerca, oppure le schede e i giorni. */
   const result = (by: number) => {
-    const all = [...document.querySelectorAll<HTMLElement>('.found a:not(.news-detail), .card a:not(.news-detail), .day summary, .day[open] a:not(.news-detail), .day details[open] a:not(.news-detail)')]
+    const all = [...document.querySelectorAll<HTMLElement>('.found a:not(.news-detail), .card a:not(.news-detail):not(details:not([open]) *), .day summary')]
       .filter((el) => el.getClientRects().length);
     const now = all.indexOf(document.activeElement as HTMLElement);
     const next = all[now < 0 ? (by > 0 ? by - 1 : all.length + by) : Math.max(0, Math.min(all.length - 1, now + by))];
@@ -92,6 +93,14 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
       ...[...document.querySelectorAll<HTMLAnchorElement>('.menu li a')].map((link) => ({ title: link.textContent!, run: () => link.click() })),
       { title: 'set background=dark', text: 'theme colorscheme', run: theme('dark') },
       { title: 'set background=light', text: 'theme colorscheme', run: theme('light') },
+      { title: 'lang', text: 'l language', run: () => click('.pick') },
+      // Scorciatoie con una parola: il primo ramo dell'indice è la pagina principale, il secondo gli approfondimenti.
+      ...([['home', 0], ['news', 1]] as const).map(([title, at]) => ({ title, run: () => document.querySelectorAll<HTMLAnchorElement>('.menu .branch')[at].click() })),
+      ...[['cyber', 'cybersecurity'], ['magi', 'magi-system']].flatMap(([title, page]) => {
+        const link = document.querySelector<HTMLAnchorElement>(`.menu li a[href$="/news/${page}/"]`);
+        return link ? [{ title, run: () => link.click() }] : [];
+      }),
+      { title: 'theme', text: 'colorscheme', run: () => click('.theme') },
       ...[...document.querySelectorAll<HTMLAnchorElement>('.languages li a')].map((link) => ({
         title: `lang ${link.querySelector('b')!.textContent}`, text: link.lang, run: () => link.click(),
       })),
@@ -103,7 +112,12 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
   }
   function draw() {
     const query = input!.value.trim();
-    found = query ? search(commands, query) as Command[] : commands.map(({ entry }) => entry as Command);
+    found = query ? search(commands, query) as Command[] : commands.map(({ entry }: { entry: unknown }) => entry as Command);
+    // Chi scrive il nome intero di un comando lo trova per primo, anche se altre voci somigliano; «l» vale «lang».
+    const name = query.toLowerCase() === 'l' ? 'lang' : query.toLowerCase();
+    const all: Command[] = commands.map(({ entry }: { entry: unknown }) => entry as Command);
+    const exact = all.find(({ title }) => title === name);
+    if (exact) found = [exact, ...found.filter((command: Command) => command.title !== name)];
     chosen = Math.min(chosen, Math.max(0, found.length - 1));
     list!.replaceChildren(...found.map(({ title, run }, i) => {
       const item = document.createElement('li');

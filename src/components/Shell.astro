@@ -42,11 +42,11 @@ const current = (page: string) => (page === sub ? 'page' : undefined);
 
     <nav class="menu pane" aria-label={t.change}>
       <div class:list={['area', { on: !sub }]}>
-        <a class="branch" href={path(code)}>Mattia</a>
+        <a class="branch" href={path(code)}>Mattia <span class="hint" aria-hidden="true">H</span></a>
         <ul>{sections.map(({ id, label }) => <li><a href={`${path(code)}#${id}`} data-section={sub ? undefined : id}>{label}</a></li>)}</ul>
       </div>
       <div class:list={['area', { on: sub }]}>
-        <a class="branch" href={`${path(code)}${news[0]?.sub ?? guides}`}>{t.deep}</a>
+        <a class="branch" href={`${path(code)}${news[0]?.sub ?? guides}`}>{t.deep} <span class="hint" aria-hidden="true">L</span></a>
         <ul>
           {news.length > 0 && (
             <li class="group"><span>{t.news}</span>
@@ -61,15 +61,15 @@ const current = (page: string) => (page === sub ? 'page' : undefined);
     <main class="det pane" tabindex="-1"><slot /></main>
 
     <footer class="keys">
-      <button class="mode" type="button" title={t.keys} aria-label={t.keys} data-search={news[0] && `${path(code)}${news[0].sub}`} hidden><b>NORMAL</b><i></i></button>
-      <p class="kb"><button type="button" data-step="-1" aria-label={`↑ ${t.change}`}>↑</button> <button type="button" data-step="1" aria-label={`↓ ${t.change}`}>↓</button> {t.change}</p>
+      <button class="mode" type="button" title={t.keys} aria-label={t.keys} data-search={news[0] && `${path(code)}${news[0].sub}`} hidden><b>NORMAL</b><i></i><span class="hint" aria-hidden="true">?</span></button>
+      <p class="kb"><button type="button" data-step="-1" aria-label={`↑ ${t.change}`}>↑ <span class="hint" aria-hidden="true">K</span></button> <button type="button" data-step="1" aria-label={`↓ ${t.change}`}>↓ <span class="hint" aria-hidden="true">J</span></button></p>
       <button class="tool theme" type="button" data-dark={t.dark} data-light={t.light} aria-label={t.dark}>
         <svg class="moon" viewBox="0 0 9 9" aria-hidden="true"><path d="M3 0h3v1h-3zM2 1h2v1h-2zM1 2h3v1h-3zM0 3h4v2h-4zM0 5h5v1h-5zM1 6h8v1h-8zM2 7h6v1h-6zM3 8h4v1h-4z" /></svg>
         <svg class="sun" viewBox="0 0 9 9" aria-hidden="true"><path d="M4 0h1v1h-1zM1 1h1v1h-1zM7 1h1v1h-1zM3 2h3v1h-3zM2 3h5v3h-5zM0 4h1v1h-1zM8 4h1v1h-1zM3 6h3v1h-3zM1 7h1v1h-1zM7 7h1v1h-1zM4 8h1v1h-1z" /></svg>
       </button>
       <Languages code={code} sub={sub} />
-      <a href={cv}>{t.cv}</a>
-      <a href={`mailto:${site.email}`} class="write">{t.write}</a>
+      <a href={cv} class="tool cv" aria-label={t.cv} title={t.cv}><Icon name="download" /><span class="hint" aria-hidden="true">:cv</span></a>
+      <a href={`mailto:${site.email}`} class="tool write" aria-label={t.write} title={t.write}><Icon name="mail" /><span class="hint" aria-hidden="true">:message</span></a>
     </footer>
     <Message t={t} />
     <Keys t={t} news={news.length > 0} />

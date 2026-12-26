@@ -71,7 +71,7 @@ svg { display: block; shape-rendering: crispEdges; fill: currentColor; }
 .role { margin-top: 86px; padding-bottom: 8px; font-weight: 700; }
 .io { position: absolute; right: 0; bottom: 0; width: 156px; }
 
-.menu { padding: 8px 0; overflow: auto; }
+.menu { padding: 8px 0; overflow: hidden auto; }
 .menu a, .group > span { display: block; padding-block: 4px; padding-inline: 36px 20px; text-decoration: none; }
 .menu .branch { padding-inline-start: 20px; font-weight: 700; color: var(--violet); }
 .area + .area { margin-top: 10px; padding-top: 10px; border-top: 2px solid var(--edge); }
@@ -89,10 +89,10 @@ svg { display: block; shape-rendering: crispEdges; fill: currentColor; }
 .contacts a { display: flex; align-items: center; gap: 12px; min-height: 40px; text-decoration: none; }
 .contacts span { border-bottom: 2px solid currentColor; overflow-wrap: anywhere; }
 
-/* Riquadro dei contenuti. La timeline occupa la colonna a destra dove presente. */
+/* Riquadro dei contenuti. Nella pagina principale la timeline occupa la colonna a destra. */
 .det { position: relative; grid-area: 1 / 2 / 3; min-height: 0; padding: 0; overflow: auto; background: var(--paper); }
 .det:focus { outline: 0; }
-.flow { --rail: 316px; --trunk: 40px; --fish: 68px; --head: 72px; position: relative; }
+.flow { --rail: 211px; --trunk: 28px; --fish: 52px; --head: 72px; position: relative; }
 .flow:not(:has(+ section)) { min-height: 100%; }
 /* Dopo gli studi la timeline è finita: ciò che segue occupa tutta la larghezza. */
 .flow ~ section { padding-bottom: 24px; border-top: 2px solid var(--edge); }
@@ -101,6 +101,7 @@ svg { display: block; shape-rendering: crispEdges; fill: currentColor; }
   content: "";
   position: absolute;
   inset: 0 0 0 auto;
+  box-sizing: border-box;
   width: var(--rail);
   border-left: 2px solid var(--edge);
   background: var(--shade);
@@ -138,9 +139,9 @@ dt { color: var(--violet); font-weight: 700; }
 
 /* Corsie: --x è la posizione della linea nella colonna. */
 .w { --k: var(--green); --x: var(--trunk); }
-.r { --k: var(--violet); --x: 66px; }
-.p { --k: var(--ink); --x: 92px; }
-.rail { position: relative; padding: 14px 10px 18px 140px; font-size: 14px; line-height: 25px; }
+.r { --k: var(--violet); --x: 48px; }
+.p { --k: var(--ink); --x: 68px; }
+.rail { position: relative; padding: 14px 8px 18px 90px; font-size: 13px; line-height: 25px; }
 .rail i { position: absolute; background: var(--k); }
 .rail .l { left: calc(var(--x) - 2px); width: 4px; top: 0; bottom: 0; }
 .rail .l.from { top: var(--y); }
@@ -228,8 +229,12 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
 .mode[data-mode="COMMAND"] { background: #cbb8f7; }
 .mode[data-mode="OFF"] { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
 .kb { margin-right: auto; }
-.kb button { min-width: 32px; min-height: 32px; border: 0; background: #cbb8f7; color: #1f2c1e; font: inherit; cursor: pointer; }
+.kb button { min-width: 32px; padding-inline: 8px; min-height: 32px; border: 0; background: #cbb8f7; color: #1f2c1e; font: inherit; cursor: pointer; }
 .kb button:hover { background: #effbea; }
+.keys .tool { padding-block: 4px; text-decoration: none; }
+/* I comandi Neovim accanto a ciò che fanno: piccoli e tenui, solo dove c'è la tastiera e i tasti sono accesi. */
+.hint { display: none; font-size: 11px; font-weight: 400; opacity: 0.65; }
+@media (min-width: 1101px) { html.keyson .hint { display: inline; } }
 
 /* Disegni: d inchiostro, a viola, l lilla, w chiaro, y raggiera, g verde. */
 .scena { width: 100%; max-width: 560px; height: auto; margin: 22px 0 14px; }
@@ -317,7 +322,7 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
 
 /* Scrittura da destra: cambia il testo, non l'impianto. */
 [dir="rtl"] .app, [dir="rtl"] .menu ul, [dir="rtl"] .languages { direction: ltr; }
-[dir="rtl"] :is(.menu a, .group > span, .body, .date, .leg, .kb, .keys > a) { direction: rtl; }
+[dir="rtl"] :is(.menu a, .group > span, .body, .date, .leg, .kb) { direction: rtl; }
 [dir="rtl"] .leg li::before { margin: 0 0 0 8px; }
 
 /* Barra: tema e lingua. */
@@ -451,21 +456,20 @@ h4 { margin: 0; font-size: 16px; line-height: 1.45; }
 .masthead .t { margin: 0; padding: 0; }
 .masthead .t .px { width: calc(var(--w) * 5px); }
 .top .body { padding-top: 32px; }
-.top .rail { --y: 72px; }
 .masthead p { margin-top: 10px; }
-.magi-subtitle { color: var(--quiet); font-size: 15px; }
-.newsletter-cover { display: block; position: relative; width: 100%; max-width: none; aspect-ratio: 8 / 3; margin: 0; border: 0; overflow: hidden; }
+.newsletter-cover { display: block; position: relative; width: 100%; max-width: none; aspect-ratio: 11 / 5; margin: 0; border: 0; overflow: hidden; }
 .newsletter-cover .cover-link { position: absolute; inset: 0; display: block; }
 .newsletter-cover img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; image-rendering: pixelated; }
 .newsletter-cover > img { position: absolute; inset: 0; }
-.newsletter-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(0,0,0,.76) 0%, rgba(0,0,0,.35) 30%, transparent 66%); pointer-events: none; }
-.cover-heading { position: absolute; inset: 24px 28px auto 32px; z-index: 1; pointer-events: none; color: #fff; text-shadow: 0 2px 6px #000; }
-.cover-heading .t { margin: 0; padding: 0; color: #fff; }
-.cover-heading .t .px { width: calc(var(--w) * 5px); filter: drop-shadow(0 2px 2px #000); }
-.cover-heading .magi-subtitle { color: #fff; margin-top: 6px; }
+.cover-ghost { position: absolute; inset: 0; pointer-events: none; }
+/* Senza JavaScript il pesce non sa dov'è il primo nodo, sotto la copertina: non si mostra. */
+html:not(.js) .flow:has(.newsletter-cover) .track { display: none; }
+.newsletter-about { margin-bottom: 12px; }
 .newsletter-date { margin-bottom: 12px; }
 .magi-cover { background: #ffd300; }
-.magi-cover img { object-position: center 62%; }
+/* Il disegno di Magi si vede intero, con i loghi; ai lati continua il suo giallo. */
+.magi-cover { aspect-ratio: 12 / 5; }
+.magi-cover img { object-fit: contain; }
 .magi-cover .cover-link:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
 #magi-news { scroll-margin-block-start: 16px; }
 .magi-legend { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 20px; }
@@ -499,46 +503,25 @@ html:not(.js) .search { display: none; }
 .body > .news li + li, .news li + li { margin-top: 18px; }
 .news p, .card p { margin-top: 4px; }
 .card { position: relative; padding: 16px 20px 18px; border: 2px solid var(--edge); background: var(--shade); }
-.body > .card { max-width: none; }
 .card > * { max-width: 78ch; }
 .card a, .news a { text-decoration: none; }
 .card a:hover, .news a:hover { text-decoration: underline; }
 .news-primary { display: block; color: inherit; }
 .card .news-primary:hover, .news .news-primary:hover { text-decoration: none; }
 .news-primary:is(:hover, :focus-visible) :is(h3, h4) { text-decoration: underline; }
+.news > li { position: relative; }
+.release { float: right; max-width: 100%; margin: 14px 14px 4px 12px; padding: 1px 8px; overflow-wrap: anywhere; border: 2px dashed var(--violet); color: var(--violet); font-size: 12px; font-weight: 700; line-height: 18px; }
+.card .release { margin: -2px -6px 4px 12px; }
 .news-external { font-size: 0.8em; color: var(--quiet); }
 .news-detail { display: inline-block; margin-top: 6px; font-size: 13px; }
 .news-detail:before { content: '· '; }
 
-.story .body { padding-block: 8px; }
-.story .rail { --y: 38px; }
-.story .card::after, .story .rail::before { content: ""; position: absolute; top: 26px; height: 4px; background: var(--green); }
-.story .card::after { left: calc(100% + 2px); width: 40px; }
-.story .rail::before { top: calc(var(--y) - 2px); left: 0; width: var(--trunk); }
 .day { position: relative; isolation: isolate; }
-.day .body { padding-block: 0; }
-.day .rail { --y: 24px; }
-.day:has(.before) .rail { --y: 78px; }
-.day .rail .n { width: 10px; height: 10px; left: calc(var(--x) - 5px); top: calc(var(--y) - 5px); }
-.day:has(details[open]) .rail .l.to { bottom: 0; }
-.day .news .n {
-  position: absolute;
-  z-index: 1;
-  right: calc(var(--rail) - var(--x) - 5px);
-  margin-top: 7px;
-  width: 10px;
-  height: 10px;
-  background: var(--k);
-  outline: 4px solid var(--shade);
-}
-.before { padding: 24px 0 6px; font-size: 17px; line-height: 24px; }
 details { border-top: 2px solid var(--edge); }
 summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font-weight: 700; cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
 summary:hover { background: var(--shade); }
 summary .quiet { font-weight: 400; }
-details .news { margin: 4px 0 24px; }
-.flow > .day:nth-last-child(2) .body { padding-bottom: 40px; }
 .post pre { padding: 16px; overflow: auto; background: var(--shade) !important; }
 
 /* About come in un terminale. Se lo script non parte, dopo tre secondi il testo appare lo stesso. */
@@ -549,6 +532,75 @@ details .news { margin: 4px 0 24px; }
 @keyframes rescue { from { visibility: hidden; } to { visibility: visible; } }
 .cursor { display: inline-block; width: 0.6em; height: 1.1em; margin-inline-start: 2px; vertical-align: -0.2em; background: var(--violet); animation: blink 1.06s step-end infinite; }
 @keyframes blink { 50% { opacity: 0; } }
+
+/* Notizie: la linea sta al centro e si divide in un ramo per famiglia. */
+.flow.tree { --lanes: 160px; --trunk: 80px; padding-bottom: 40px; }
+.tree::before { display: none; }
+.tree .row { display: block; }
+.tree .track { left: calc(50% - var(--lanes) / 2); right: auto; width: var(--lanes); }
+.tree .branches { position: relative; grid-area: 1 / 2; }
+.tree .branches i { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; }
+.tree .branches .trunk { left: 50%; background: var(--green); }
+.tree .branches b { position: absolute; z-index: 1; top: calc(44px + var(--dy, 0px)); left: calc(var(--n, 0.5) * 100%); width: 16px; height: 16px; margin: -8px 0 0 -8px; background: var(--c, var(--green)); outline: 4px solid var(--paper); }
+.tree .head { height: 48px; }
+.tree .head .branches { width: var(--lanes); height: 100%; margin: auto; }
+.tree .head .branches b { top: 24px; }
+.tree .leaf { display: grid; grid-template-columns: minmax(0, 1fr) var(--lanes) minmax(0, 1fr); margin-top: calc(0px - var(--su)); padding-inline: 24px; }
+.tree .leaf > .card { grid-area: 1 / 1; min-height: 128px; margin-block: calc(9px + var(--dy)) 9px; border-top: 6px solid var(--c); }
+.tree .leaf.dx > .card { grid-column: 3; }
+.tree .card::after { content: ""; position: absolute; top: 29px; left: calc(100% + 2px); width: calc(var(--lanes) * var(--n) - 2px); height: 4px; background: var(--c); }
+.tree .dx > .card::after { left: auto; right: calc(100% + 2px); width: calc(var(--lanes) * (1 - var(--n)) - 2px); }
+.family { display: inline-flex; align-items: center; gap: 8px; margin-block: 4px 8px; font-size: 13px; }
+.family .emblem { width: 32px; height: 32px; }
+.tree .roots { display: block; width: var(--lanes); height: 74px; margin: auto; overflow: visible; fill: none; stroke-width: 4; }
+.tree .roots path { vector-effect: non-scaling-stroke; }
+.tree .day details { border: 0; }
+.tree .day summary { position: relative; justify-content: space-between; min-height: 52px; padding-inline: max(24px, calc(50% - 310px)); background: none; }
+.tree .day summary time { padding-block: 12px; }
+.tree .day summary .branches { position: absolute; top: 0; bottom: 0; left: calc(50% - var(--lanes) / 2); width: var(--lanes); }
+.tree .day summary::before { content: ""; position: absolute; top: 0; inset-inline: max(24px, calc(50% - 310px)); border-top: 2px solid var(--edge); }
+.tree .day summary:hover time { text-decoration: underline; }
+.tree .day details[open] summary time { color: var(--violet); }
+/* Giorni chiusi: niente linea. Arriva fin dove ne apri uno, passando anche per quelli chiusi sopra. */
+.tree .day:not(:has(details[open])):not(:has(~ .day details[open])) summary .branches { display: none; }
+/* Il pesce passa su una riga: un impulso corre dal tronco alla notizia, che si scompone un attimo. */
+.tree .leaf.pulse > .branches::after { content: ""; position: absolute; z-index: 1; top: calc(44px + var(--dy)); left: 50%; width: 14px; height: 8px; margin: -4px 0 0 -7px; background: var(--c); box-shadow: 0 0 12px 3px var(--c); animation: pulse-left 0.3s linear var(--wait) both; }
+.tree .leaf.pulse.dx > .branches::after { animation-name: pulse-right; }
+/* La distorsione è piccola e tocca solo il riquadro e il titolo: il testo resta fermo. */
+.tree .leaf.pulse > .card { animation: jolt 0.3s steps(1) calc(var(--wait) + 0.28s); }
+.tree .leaf.pulse > .card :is(h3, h4) { animation: twitch 0.3s steps(1) calc(var(--wait) + 0.28s); }
+@keyframes pulse-left { from { left: 50%; opacity: 1; } 99% { opacity: 1; } to { left: 0; opacity: 0; } }
+@keyframes pulse-right { from { left: 50%; opacity: 1; } 99% { opacity: 1; } to { left: 100%; opacity: 0; } }
+@keyframes jolt {
+  0% { box-shadow: -3px 0 0 -1px var(--violet), 3px 0 0 -1px var(--green); }
+  33% { box-shadow: 2px 1px 0 -1px var(--violet), -2px -1px 0 -1px var(--green); }
+  66% { box-shadow: -1px 0 0 0 var(--c); }
+}
+@keyframes twitch {
+  0% { translate: -2px 0; text-shadow: 2px 0 var(--violet); }
+  33% { translate: 2px 0; text-shadow: -2px 0 var(--green); }
+  66% { translate: -1px 0; text-shadow: none; }
+}
+@media (max-width: 700px) {
+  .tree .leaf.pulse > .branches::after { animation-name: pulse-right; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tree .leaf.pulse > .branches::after { content: none; }
+  .tree .leaf.pulse > .card, .tree .leaf.pulse > .card :is(h3, h4) { animation: none; }
+}
+@media (max-width: 700px) {
+  .flow.tree { --lanes: 56px; --trunk: 28px; --fish: 34px; }
+  .tree .track { left: 0; }
+  .tree .head .branches, .tree .roots { margin: 0; }
+  .tree .leaf { grid-template-columns: var(--lanes) minmax(0, 1fr); margin-top: 0; padding-inline: 0 12px; }
+  .tree .leaf > .branches { grid-area: 1 / 1; }
+  .tree .leaf > .card { grid-column: 2; margin-inline-start: 12px; padding: 14px; }
+  .card .release { margin: 0 0 4px 12px; }
+  .tree .leaf > .card::after { left: auto; right: calc(100% + 2px); width: calc(var(--lanes) * (1 - var(--n)) + 10px); }
+  .tree .day summary { padding-inline: calc(var(--lanes) + 12px) 12px; }
+  .tree .day summary::before { inset-inline: calc(var(--lanes) + 12px) 12px; }
+  .tree .day summary .branches { left: 0; }
+}
 
 /* Schermi bassi: la colonna di sinistra si stringe. */
 @media (min-width: 1101px) and (max-height: 890px) {
@@ -568,7 +620,7 @@ details .news { margin: 4px 0 24px; }
   .id h1 .px + .px { width: min(71vw, 340px); }
   .role { margin-top: 92px; }
   .io { width: 130px; }
-  .menu { position: sticky; top: 0; z-index: 2; padding: 0; background: var(--leaf); }
+  .menu { position: sticky; top: 0; z-index: 3; padding: 0; background: var(--leaf); }
   /* Sul telefono l'indice ha due righe: i due rami, poi le voci del ramo aperto. */
   .menu { display: grid; grid-template-columns: 1fr 1fr; }
   .menu.pane { overflow: visible; }
@@ -578,6 +630,8 @@ details .news { margin: 4px 0 24px; }
   .area:not(.on) > ul { display: none; }
   .area > ul { grid-area: 2 / 1 / auto / 3; border-top: 2px solid var(--edge); background: var(--paper); }
   .menu ul { display: flex; overflow-x: auto; }
+  /* Il disturbo di una voce non deve far comparire le barre di scorrimento. */
+  .menu li { overflow: clip; }
   .menu .group { display: flex; }
   .menu li a, .group > span { padding: 10px 14px; white-space: nowrap; }
   .group > span { padding-right: 4px; color: var(--quiet); }
@@ -591,7 +645,7 @@ details .news { margin: 4px 0 24px; }
   .keys { gap: 10px; padding: 6px 12px; font-size: 15px; }
   .ink .tx { font-size: 38px; }
   .diver .shout { left: 40%; }
-  .keys { position: fixed; inset: auto 0 0; z-index: 2; margin: 0; justify-content: space-between; }
+  .keys { position: fixed; inset: auto 0 0; z-index: 3; margin: 0; justify-content: space-between; }
 
   /* Sul telefono la timeline è una striscia a sinistra e le date stanno sotto i titoli. */
   .det { overflow: visible; }
@@ -610,17 +664,9 @@ details .news { margin: 4px 0 24px; }
   .t .px { width: calc(var(--w) * 5px); }
   .lg { font-size: 19px; }
   .track { inset: 0 auto 0 0; }
-  .story .card { padding: 14px; }
-  .story .card::after { left: auto; right: calc(100% + 2px); width: 18px; }
-  .story .rail::before { left: var(--trunk); width: calc(var(--rail) - var(--trunk)); }
-  .day .news .n { right: auto; left: calc(var(--x) - 5px); outline-width: 2px; }
   .masthead { gap: 14px; }
   .masthead .emblem { width: 56px; height: 56px; }
   .masthead .t .px { width: calc(var(--w) * 3px); }
-  .newsletter-cover { aspect-ratio: 8 / 3; }
-  .cover-heading { inset: 14px 16px auto 16px; }
-  .cover-heading .t .px { width: calc(var(--w) * 3px); }
-  .cover-heading .magi-subtitle { font-size: 13px; margin-top: 3px; }
 }
 
 @media (max-width: 700px) {

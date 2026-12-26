@@ -1,0 +1,36 @@
+---
+// Le notizie di un giorno sulla linea al centro: un ramo per famiglia, le carte sparse ai due lati.
+import Branches from './Branches.astro';
+import NewsEntry from './NewsEntry.astro';
+import ThemeImage from './ThemeImage.astro';
+import type { Post } from '../lib/posts';
+import type { Copy } from '../lib/languages';
+import type { Lane } from '../lib/tree';
+import { place } from '../lib/place.js';
+
+interface Props { day: string; posts: Post[]; lanes: Lane[]; keyOf: (post: Post) => string; level: 3 | 4; lang: string; t: Copy }
+const { day, posts, lanes, keyOf, level, lang, t } = Astro.props;
+const alive = lanes.filter((lane) => lane.born <= day);
+const born = alive.filter((lane) => lane.born === day);
+const spots = place(posts.map((post) => post.id));
+---
+{posts.map((post, i) => {
+  const lane = alive.find((lane) => lane.key === keyOf(post))!;
+  const { right, down, up } = spots[i];
+  return (
+    <div class:list={['row', 'leaf', right ? 'dx' : 'sx']} style={`--n:${lane.x / 160};--c:${lane.color};--dy:${down}px;--su:${up}px`}>
+      <Branches lanes={alive}><b class="n w"></b></Branches>
+      <article class="card" lang={lang} dir="ltr">
+        <NewsEntry post={post} level={level} t={t}>
+          {lane.image && <span class="family quiet"><ThemeImage name={lane.image} />{lane.label}</span>}
+        </NewsEntry>
+      </article>
+    </div>
+  );
+})}
+{born.length > 0 && (
+  <svg class="roots" viewBox="0 0 160 74" preserveAspectRatio="none" aria-hidden="true">
+    <path style="stroke:var(--green)" d="M80 0V74" />
+    {alive.map((lane) => <path style={`stroke:${lane.color}`} d={born.includes(lane) ? `M${lane.x} 0V37H80` : `M${lane.x} 0V74`} />)}
+  </svg>
+)}

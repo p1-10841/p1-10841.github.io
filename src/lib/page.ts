@@ -1,6 +1,6 @@
 import { Fish } from './fish';
 import { Gaze } from './gaze';
-import { Glitch } from './glitch';
+import { Glitch, scatter } from './glitch';
 import { keys } from './keys';
 import './controls';
 import { Portrait } from './portrait';
@@ -55,8 +55,10 @@ if (stage) {
 const self = new Portrait(document.querySelector<SVGElement>('.io')!, calm);
 const gaze = new Gaze(document.querySelector<SVGElement>('.io')!, calm);
 const glitch = new Glitch(calm);
+scatter('.menu a, .nets a, .keys button, .keys a, .det summary, .news-detail', calm);
 new Glitch(calm).always(document.querySelector<HTMLElement>('.id .ink')!);
 write([...document.querySelectorAll<HTMLElement>('.typed')], calm);
+document.querySelectorAll<HTMLImageElement>('.newsletter-cover img').forEach((image) => new Glitch(calm).flicker(image));
 
 // Le fermate: ogni voce con un nodo, i titoli e gli elementi che riempiono i tratti lunghi.
 interface Stop { y: number; lane: string; title?: HTMLElement }
@@ -72,6 +74,7 @@ function measure() {
   const nodes = [...flow.querySelectorAll('.row:not([hidden]) .n:not(details:not([open]) *)')].map((el) => ({
     y: middle(el), lane: ['w', 'r', 'p'].find((lane) => el.classList.contains(lane))!,
   }));
+  if (!nodes.length) { stops = []; return; }
   const list: Stop[] = [...nodes];
   for (const el of flow.querySelectorAll<HTMLElement>('.t')) {
     const y = middle(el.querySelector('.ink')!);
@@ -98,6 +101,22 @@ function measure() {
   if (wide.matches && chosen) reveal(links.find((link) => link.hasAttribute('aria-current'))!);
 }
 
+// Le notizie le cui linee il pesce attraversa nel salto ricevono l'impulso, una dopo l'altra.
+function shock(from: number, to: number) {
+  if (!flow?.classList.contains('tree') || calm.matches) return;
+  const top = flow.getBoundingClientRect().top;
+  for (const node of flow.querySelectorAll<HTMLElement>('.leaf .n:not(details:not([open]) *)')) {
+    const box = node.getBoundingClientRect();
+    const y = box.top + box.height / 2 - top;
+    if (y < Math.min(from, to) - 1 || y > Math.max(from, to) + 1 || Math.abs(y - from) < 2) continue;
+    const leaf = node.closest<HTMLElement>('.leaf')!;
+    leaf.classList.remove('pulse');
+    leaf.style.setProperty('--wait', `${Math.round(Math.abs(y - from) / Math.abs(to - from || 1) * 250)}ms`);
+    void leaf.offsetWidth; // fa ripartire l'animazione
+    leaf.classList.add('pulse');
+  }
+}
+
 // La riga di lettura è il centro dello schermo; nell'ultimo mezzo schermo scende fino all'ultimo nodo.
 function advance() {
   if (!flow || !stops.length) return;
@@ -122,6 +141,7 @@ function advance() {
   const here = stops[at];
   const goal = stops[line >= here.y ? at + 1 : at - 1];
   if (at !== before) {
+    if (before >= 0) shock(stops[before].y, here.y);
     flow.style.setProperty('--head', `${Math.round(here.y)}px`);
     diver!.className = `diver ${here.lane}`;
     if (before >= 0) swimmer!.leap();

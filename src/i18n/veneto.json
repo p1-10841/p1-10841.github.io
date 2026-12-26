@@ -82,7 +82,6 @@
   "newsSearch": "Serca inte le notissie",
   "newsNone": "No ghe xe gnente co ’ste paroe.",
   "newsFailed": "La riserca no a risponde. Proa de novo tra poco.",
-  "newsBefore": "I dì prima",
   "kindPost": "Post",
   "kindVideo": "Video",
   "kindLink": "Riferimento",
@@ -112,5 +111,10 @@
   "sourcesCount": "notizie",
   "sourcesEmpty": "Ancora nessuna fonte.",
   "newsOriginal": "Fonte originale",
-  "newsDetails": "Scheda"
+  "newsDetails": "Scheda",
+  "newsRelease": "Rilascio",
+  "newsAbout": {
+    "cybersecurity": "Busi de sicureza e tacóni: cossa sucede, a chi ghe toca e cossa xe da agiornar.",
+    "magi-system": "Le novità sui modeli de Anthropic, OpenAI e Google, ciapae da le fonti uficiali."
+  }
 }

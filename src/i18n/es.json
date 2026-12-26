@@ -82,7 +82,6 @@
   "newsSearch": "Buscar en las noticias",
   "newsNone": "Ninguna noticia con estas palabras.",
   "newsFailed": "La búsqueda no responde. Inténtalo dentro de un momento.",
-  "newsBefore": "Los días anteriores",
   "kindPost": "Post",
   "kindVideo": "Vídeo",
   "kindLink": "Referencia",
@@ -109,5 +108,10 @@
   "sourcesCount": "noticias",
   "sourcesEmpty": "Aún no hay fuentes.",
   "newsOriginal": "Fuente original",
-  "newsDetails": "Ficha"
+  "newsDetails": "Ficha",
+  "newsRelease": "Versión",
+  "newsAbout": {
+    "cybersecurity": "Fallos de seguridad y sus correcciones: qué ocurre, a quién afecta y qué actualizar.",
+    "magi-system": "Novedades sobre los modelos de Anthropic, OpenAI y Google, tomadas de sus fuentes oficiales."
+  }
 }

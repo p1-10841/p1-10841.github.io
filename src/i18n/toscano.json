@@ -82,7 +82,6 @@
   "newsSearch": "Cerca nelle notizie",
   "newsNone": "Un c’è nulla con queste parole.",
   "newsFailed": "La ricerca la un risponde. Riprova tra un po’.",
-  "newsBefore": "I giorni prima",
   "kindPost": "Post",
   "kindVideo": "Video",
   "kindLink": "Riferimento",
@@ -112,5 +111,10 @@
   "sourcesCount": "notizie",
   "sourcesEmpty": "Ancora nessuna fonte.",
   "newsOriginal": "Fonte originale",
-  "newsDetails": "Scheda"
+  "newsDetails": "Scheda",
+  "newsRelease": "Rilascio",
+  "newsAbout": {
+    "cybersecurity": "Falle di sicurezza e toppe: che succede, a chi tocca e icché c’è da aggiornare.",
+    "magi-system": "Le novità su’ modelli di Anthropic, OpenAI e Google, prese dalle fonti ufficiali."
+  }
 }

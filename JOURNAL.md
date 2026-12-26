@@ -25,3 +25,21 @@ L'indice ha due rami, Mattia e Approfondimenti, in una cornice comune. Nella pag
 «Falle e toppe» mostra le notizie dell'ultimo giorno disponibile con titolo e riassunto lungo la timeline. Ogni giorno precedente si apre dalla propria riga. La ricerca tollera errori di battitura, non usa nuove dipendenze e carica al bisogno un indice del testo già pubblico.
 
 Gli indirizzi delle singole notizie restano `/posts/cyber-news/<id>/`. Il vecchio indirizzo della raccolta rimanda a `/it/news/cybersecurity/`.
+
+## 2026-12-26 — Newsletter e barra in basso
+
+Le copertine di Cybersecurity e Magi System non hanno più il titolo sovrapposto né la sfumatura; hanno un leggero disturbo dell'immagine e una descrizione sotto. Occupano tutta la larghezza: la linea al centro comincia sotto la ricerca (scelta di Mattia). «Magi System» perde «aka Big 3». La timeline è larga due terzi di prima. Nella barra, lingua, CV e messaggio sono icone; accanto ai comandi compare, piccolo, il tasto Neovim, solo su schermo largo e con i tasti accesi.
+
+La newsletter di sicurezza si chiama «Zero Day» (prima «Falle e toppe»); l'indirizzo resta `/news/cybersecurity/`.
+
+## 2026-12-26 — Timeline a rami nelle notizie, numero di versione sui rilasci
+
+Le notizie stanno ai due lati di una linea al centro, divisa in un ramo per famiglia (scelta di Mattia a voce, mock-up «E · Rami»). I rami nascono nel passato e salgono fino a oggi; aprendo un giorno precedente la linea continua.
+
+Le notizie il cui link porta a una release, a note di rilascio o a un changelog mostrano in alto a destra il numero di versione preso dal tag dell'indirizzo, o un rombo se manca, senza la parola «Rilascio»: non sono notizie vere e proprie.
+
+Quando il pesce palla attraversa la linea di una notizia parte un impulso fino alla carta, che ha una piccola distorsione nel riquadro e nel titolo.
+
+Pulsanti, barre del menu e altri comandi hanno piccoli glitch di natura diversa, a intervalli irregolari.
+
+Nella riga di comando ci sono anche `:home`, `:news`, `:cyber`, `:magi`, `:theme` e `:lang` (o `:l`).

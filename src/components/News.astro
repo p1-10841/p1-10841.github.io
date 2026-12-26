@@ -1,17 +1,16 @@
 ---
-// Le notizie di un tema: quelle dell'ultimo giorno, un nodo ciascuna, poi i giorni prima, chiusi.
+// Le notizie di un tema su una linea a rami: l'ultimo giorno aperto, poi i giorni prima, chiusi.
 import Shell from './Shell.astro';
-import Row from './Row.astro';
+import Branches from './Branches.astro';
+import NewsTree from './NewsTree.astro';
 import PixelText from './PixelText.astro';
 import ThemeImage from './ThemeImage.astro';
 import NewsSearch from './NewsSearch.astro';
-import NewsList from './NewsList.astro';
 import ProviderBadge from './ProviderBadge.astro';
-import NewsEntry from './NewsEntry.astro';
 import SourceRegistry from './SourceRegistry.astro';
 import { copy, dayName, type Code } from '../lib/languages';
-import { byDay, type Post, type Topic } from '../lib/posts';
-import { rail } from '../lib/rail';
+import { byDay, dayOf, sectionOf, sections, type Post, type Topic } from '../lib/posts';
+import { lanes } from '../lib/tree';
 import puffer from '../assets/puffer.svg?raw';
 
 interface Props { code: Code; section: Topic; posts: Post[] }
@@ -20,54 +19,58 @@ const t = copy[code];
 const magi = section.topic === 'magi-system';
 const cyber = section.topic === 'cybersecurity';
 const cover = magi
-  ? { src: '/magi/cover.png', width: 2048, height: 1408, alt: 'Magi System, evoluzione LLM: Melchior Anthropic, Balthasar OpenAI, Casper Google. Avanti alle notizie.' }
+  ? { src: '/magi/cover.png', width: 2048, height: 1186, alt: 'Magi System, evoluzione LLM: Melchior Anthropic, Balthasar OpenAI, Casper Google. Avanti alle notizie.' }
   : cyber
     ? { src: '/cyber/cover.png', width: 2048, height: 1040, alt: 'Illustrazione pixel art Cybersecurity, figura e circuiti luminosi.' }
     : undefined;
+const about = (t.newsAbout as Record<string, string>)[section.topic];
 const [today, ...before] = byDay(posts);
-const track = rail(Array(1 + (today?.posts.length ?? 0) + before.length).fill('w'));
+// Le famiglie: quelle della sezione, ricavate dai temi, altrimenti una per ogni fonte del tema.
+const families = section.families
+  ?? sections.filter(({ slug }) => section.slugs.includes(slug)).map(({ slug, title, provider }) => ({ key: slug, label: provider?.name ?? title }));
+const keyOf = (post: Post) => section.families
+  ? families.find((family) => family.key === post.data.family)?.key ?? families[0].key
+  : sectionOf(post)!.slug;
+const branches = lanes(families, posts.map((post) => ({ key: keyOf(post), day: dayOf(post) })));
 ---
 <Shell title={`${section.title}, Mattia Bruscia`} description={`${t.news}: ${section.topicName}`} code={code} sub={`news/${section.topic}/`}>
-  {cover && <div class:list={["newsletter-cover", magi ? "magi-cover" : "cyber-cover"]}>
-    {magi ? <a class="cover-link" href="#magi-news" lang="it"><img {...cover} fetchpriority="high" /></a>
-      : <img {...cover} lang="it" fetchpriority="high" />}
-    <div class="cover-heading">
-      <h2 class="t" lang={section.lang}><span class="sr">{section.title}</span><span class="ink" aria-hidden="true"><PixelText text={section.title} /></span></h2>
-      {section.subtitle && <p class="magi-subtitle" lang="en">{section.subtitle}</p>}
-    </div>
-  </div>}
-  <div class="flow">
-    <Row cell={track.next()} kind="top">
+  <div class="flow tree">
+    {cover && <div class:list={["newsletter-cover", magi ? "magi-cover" : "cyber-cover"]}>
+      {magi ? <a class="cover-link" href="#magi-news" lang="it"><img {...cover} fetchpriority="high" /></a>
+        : <img {...cover} lang="it" fetchpriority="high" />}
+      <h2 class="sr" lang={section.lang}>{section.title}</h2>
+    </div>}
+    <div class="row top">
+      <div class="body">
+      {about && <p class="newsletter-about">{about}</p>}
       {cover ? today && <p class="newsletter-date"><time datetime={today.day}>{dayName(today.day, code)}</time></p>
       : <div class="masthead">
         <ThemeImage name={section.image} />
         <div>
           <h2 class="t" lang={section.lang}><span class="sr">{section.title}</span><span class="ink" aria-hidden="true"><PixelText text={section.title} /></span></h2>
-          {section.subtitle && <p class="magi-subtitle" lang="en">{section.subtitle}</p>}
           {today && <p><time datetime={today.day}>{dayName(today.day, code)}</time></p>}
         </div>
       </div>}
       {section.providers.length > 0 && <div class="magi-legend" id={magi ? "magi-news" : undefined} tabindex={magi ? -1 : undefined}>{section.providers.map((provider) => <ProviderBadge provider={provider} />)}</div>}
       <SourceRegistry posts={posts} section={section} t={t} />
       {today ? <NewsSearch slug={section.slug} t={t} lang={section.lang} /> : <p class="quiet magi-empty">{t.newsEmpty}</p>}
-    </Row>
-    {today?.posts.map((post) => (
-      <Row cell={track.next()} kind="story">
-        <article class="card" lang={section.lang} dir="ltr">
-          <NewsEntry post={post} level={3} t={t} />
-        </article>
-      </Row>
-    ))}
-    {before.map(({ day, posts }, i) => (
-      <Row cell={track.next()} kind="day">
-        {i === 0 && <h3 class="before">{t.newsBefore}</h3>}
+      </div>
+    </div>
+    {today && (
+      <>
+        <div class="row head"><Branches lanes={branches.filter((lane) => lane.born <= today.day)}><b class="n w"></b></Branches></div>
+        <NewsTree day={today.day} posts={today.posts} lanes={branches} keyOf={keyOf} level={3} lang={section.lang} t={t} />
+      </>
+    )}
+    {before.map(({ day, posts }) => (
+      <div class="row day">
         <details>
-          <summary><time datetime={day}>{dayName(day, code)}</time><span class="quiet">{posts.length}</span></summary>
-          <NewsList posts={posts} lang={section.lang} t={t} />
+          <summary><Branches lanes={branches.filter((lane) => lane.born <= day)} /><time datetime={day}>{dayName(day, code)}</time><span class="quiet">{posts.length}</span></summary>
+          <NewsTree day={day} posts={posts} lanes={branches} keyOf={keyOf} level={4} lang={section.lang} t={t} />
         </details>
-      </Row>
+      </div>
     ))}
-    <div class="track" aria-hidden="true"><div class="veil"></div><div class="diver w" set:html={puffer} /></div>
+    {today && <div class="track" aria-hidden="true"><div class="diver w" set:html={puffer} /></div>}
   </div>
   <script>import '../lib/news';</script>
 </Shell>

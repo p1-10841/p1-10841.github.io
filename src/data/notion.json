@@ -2,7 +2,7 @@
   "sections": [
     {
       "slug": "cyber-news",
-      "title": "Falle e toppe",
+      "title": "Zero Day",
       "topic": "cybersecurity",
       "topicName": "Cybersecurity",
       "image": "patch",
@@ -14,8 +14,14 @@
         "title": "Titolo",
         "date": "Data notizia",
         "id": "ID notizia",
-        "summary": "Riassunto"
+        "summary": "Riassunto",
+        "themes": "Temi"
       },
+      "families": [
+        { "key": "falle", "label": "Falle", "image": "bug" },
+        { "key": "chiavi", "label": "Chiavi e firme", "image": "key", "match": ["crittografia", "post-quantum", "ietf", "firme", "jose", "cose", "standard"] },
+        { "key": "dati", "label": "Dati", "image": "privacy", "match": ["divulgazione-dati"] }
+      ],
       "keep": [
         "Cosa cambia",
         "Aggiornamenti e fonti",
@@ -49,9 +55,8 @@
     {
       "slug": "magi-anthropic",
       "title": "Magi System",
-      "subtitle": "aka Big 3",
       "topic": "magi-system",
-      "topicName": "Magi System (aka Big 3)",
+      "topicName": "Magi System",
       "image": "magi",
       "showEmpty": true,
       "provider": {
@@ -113,9 +118,8 @@
     {
       "slug": "magi-openai",
       "title": "Magi System",
-      "subtitle": "aka Big 3",
       "topic": "magi-system",
-      "topicName": "Magi System (aka Big 3)",
+      "topicName": "Magi System",
       "image": "magi",
       "showEmpty": true,
       "provider": {
@@ -174,9 +178,8 @@
     {
       "slug": "magi-google",
       "title": "Magi System",
-      "subtitle": "aka Big 3",
       "topic": "magi-system",
-      "topicName": "Magi System (aka Big 3)",
+      "topicName": "Magi System",
       "image": "magi",
       "showEmpty": true,
       "provider": {

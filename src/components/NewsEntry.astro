@@ -2,14 +2,19 @@
 import { newsSource, sectionOf, type Post } from '../lib/posts';
 import type { Copy } from '../lib/languages';
 import ProviderBadge from './ProviderBadge.astro';
+import { isRelease, releaseNumber } from '../lib/sources.mjs';
 interface Props { post: Post; level: 3 | 4; t: Copy }
 const { post, level, t } = Astro.props;
 const provider = sectionOf(post)?.provider;
 const detail = `/posts/${post.id}/`;
 const source = newsSource(post);
+// Un rilascio senza numero ha comunque un segno.
+const release = isRelease(source) ? releaseNumber(source) || '◆' : '';
 const Heading = level === 3 ? 'h3' : 'h4';
 ---
 <a class="news-primary" href={source || detail} title={source ? t.newsOriginal : undefined}>
+  {release && <span class="release" dir="ltr"><span class="sr">{t.newsRelease} </span>{release}</span>}
+  <slot />
   {provider && <ProviderBadge provider={provider} />}
   <Heading>{post.data.title}{source && <span class="news-external" aria-hidden="true"> ↗</span>}</Heading>
   {post.data.summary && <p>{post.data.summary}</p>}

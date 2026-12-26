@@ -82,7 +82,6 @@
   "newsSearch": "搜索新闻",
   "newsNone": "没有匹配的新闻。",
   "newsFailed": "搜索暂时没有响应，请稍后再试。",
-  "newsBefore": "前几天",
   "kindPost": "文章",
   "kindVideo": "视频",
   "kindLink": "参考",
@@ -109,5 +108,10 @@
   "sourcesCount": "篇新闻",
   "sourcesEmpty": "暂无来源。",
   "newsOriginal": "原始来源",
-  "newsDetails": "详细信息"
+  "newsDetails": "详细信息",
+  "newsRelease": "版本发布",
+  "newsAbout": {
+    "cybersecurity": "安全漏洞及其修复：发生了什么、影响谁、需要更新什么。",
+    "magi-system": "Anthropic、OpenAI 和 Google 的模型动态，来自它们的官方来源。"
+  }
 }

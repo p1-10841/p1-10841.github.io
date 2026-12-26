@@ -10,6 +10,20 @@ function httpURL(address) {
   return url;
 }
 
+/** Vero se il collegamento porta a un rilascio (versione, note di rilascio, changelog): non è una notizia. */
+export function isRelease(address) {
+  const url = httpURL(address);
+  if (!url) return false;
+  // Le note di rilascio si riconoscono da una parte qualunque del percorso.
+  return url.pathname.split('/').some((part) => /^(releases|(.+-)?(release-notes|changelog))(\.(md|html?|txt))?$/i.test(part));
+}
+
+/** Il numero di versione di un rilascio, dal tag nell'indirizzo; altrimenti vuoto. */
+export function releaseNumber(address) {
+  const tag = httpURL(address)?.pathname.match(/\/releases\/tag\/(.+?)\/?$/)?.[1] ?? '';
+  return tag.split(/[/@]|%2f|%40/i).at(-1).match(/\d+(\.\d+)+[0-9A-Za-z.-]*/)?.[0] ?? '';
+}
+
 function sourceOf(address) {
   const url = httpURL(decode(address));
   if (!url) return null;
