@@ -23,7 +23,7 @@ const { Content } = await render(post);
 </a>
 {source && (
   <details class="news-more">
-    <summary aria-label={t.newsDetails} title={t.newsDetails}><span aria-hidden="true">▾</span></summary>
+    <summary aria-label={t.newsDetails} title={t.newsDetails}></summary>
     <div class="news-body"><Content /></div>
   </details>
 )}

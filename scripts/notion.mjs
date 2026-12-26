@@ -112,7 +112,7 @@ for (const section of sections) {
     for (const [i, { url, alt }] of images.entries()) {
       const path = await saveImage(url, `${section.slug}-${name}-${i + 1}`).catch(() => null);
       if (!path) console.log(`::warning::${section.slug}: page ${slug(page.id)} has an image that could not be copied`);
-      copied.push(path ? `<img src="${escapeHtml(path)}" alt="${escapeHtml(alt)}">` : '');
+      copied.push(path ? `<img src="${escapeHtml(path)}" alt="${escapeHtml(alt)}" loading="lazy">` : '');
     }
     const post = renderBody(blocks, copied);
     if (!post) { hold(page, 'has no public section'); continue; }

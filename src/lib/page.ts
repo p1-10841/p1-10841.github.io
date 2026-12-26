@@ -7,7 +7,7 @@ import { Portrait } from './portrait';
 import { type as write } from './typing';
 
 const menu = document.querySelector<HTMLElement>('.menu')!;
-const index = [...menu.querySelectorAll<HTMLAnchorElement>('li a')];
+const index = [...menu.querySelectorAll<HTMLAnchorElement>('li a, .guides')];
 const links = index.filter((link) => link.dataset.section); // le sezioni di questa pagina
 const sections = links.map((link) => document.getElementById(link.dataset.section!)!);
 const pane = document.querySelector<HTMLElement>('.det')!;
@@ -25,9 +25,9 @@ function reveal(link: HTMLAnchorElement) {
 }
 
 function show(link: HTMLAnchorElement) {
-  const strip = link.closest<HTMLElement>('.area > ul')!;
+  const strip = link.closest<HTMLElement>('.area > ul');
   if (wide.matches) reveal(link);
-  else strip.scrollTo({ left: link.offsetLeft - strip.offsetLeft - 60 });
+  else strip?.scrollTo({ left: link.offsetLeft - strip.offsetLeft - 60 });
 }
 
 function mark(now: number) {

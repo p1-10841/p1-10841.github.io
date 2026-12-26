@@ -65,16 +65,12 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
     link.append(heading, text, time);
     li.append(link);
     if (sourceUrl) {
-      // La stessa freccia delle schede; il testo è quello che la pagina della notizia mostra già.
+      // La stessa linguetta delle carte; il testo è quello che la pagina della notizia mostra già.
       const more = document.createElement('details');
       more.className = 'news-more';
       const toggle = document.createElement('summary');
       toggle.title = form.dataset.details!;
       toggle.setAttribute('aria-label', form.dataset.details!);
-      const chevron = document.createElement('span');
-      chevron.setAttribute('aria-hidden', 'true');
-      chevron.textContent = '▾';
-      toggle.append(chevron);
       const body = document.createElement('div');
       body.className = 'news-body';
       body.innerHTML = html ?? '';
@@ -109,5 +105,5 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
   input.addEventListener('input', run);
   for (const box of boxes) box.addEventListener('change', run);
   form.addEventListener('submit', (event) => { event.preventDefault(); run(); });
-  if (input.value) run(); // il browser può riproporre la ricerca di prima
+  addEventListener('pageshow', run, { once: true }); // il browser può riproporre i filtri di prima
 }

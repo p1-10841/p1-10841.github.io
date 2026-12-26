@@ -50,14 +50,14 @@ Script nel browser, in `src/lib/`: `page.ts` (indice, frecce, timeline), `fish.t
 
 ## Aggiungere un post
 
-Un file Markdown in `src/content/posts/`; i campi sono in `src/content.config.ts`. Con `kind: guide` va in Guide e tutorial. Con `url` la voce rimanda fuori (video, articolo); senza, ha la sua pagina. Gli `example-*.md` sono modelli con `draft: true` e non vengono pubblicati.
+Un file Markdown in `src/content/posts/`; i campi sono in `src/content.config.ts`. Con `kind: guide` va in Playbooks. Con `url` la voce rimanda fuori (video, articolo); senza, ha la sua pagina. Gli `example-*.md` sono modelli con `draft: true` e non vengono pubblicati.
 
 ## Notizie da Notion
 
 Ogni ora `site.yml` lancia `scripts/notion.mjs`, che scarica tutte le voci tranne quelle con la casella «Non pubblicare» e ne fa post in `src/content/posts/<sezione>/`, fuori da git. Mettere la spunta toglie la notizia al giro dopo. Nessuno approva le notizie prima che escano: il filtro è l'unico controllo.
 
 - **La pagina di un tema con notizie** è `/<lingua>/news/<topic>/`, senza il prefisso per l'inglese. Ogni notizia ha il suo indirizzo in `/posts/<sezione>/<id>/`. La ricerca legge `/posts/<sezione>/index.json`, scaricato al bisogno.
-- **Link delle notizie**: titolo e riassunto portano alla fonte ufficiale; la scheda locale resta disponibile come link secondario. `sourceUrl` deriva dal campo Fonte ufficiale quando presente, altrimenti dal primo bollettino o fonte pubblica nel corpo filtrato. Lo stesso vale per tutte le newsletter e i risultati di ricerca.
+- **Link delle notizie**: titolo e riassunto portano alla fonte ufficiale; la linguetta nell’angolo apre il testo intero nella carta, anche nei risultati della ricerca. `sourceUrl` deriva dal campo Fonte ufficiale quando presente, altrimenti dal primo bollettino o fonte pubblica nel corpo filtrato. Lo stesso vale per tutte le newsletter e i risultati di ricerca.
 - **Fonti utilizzate**: la pagina News ricava in build i domini e le organizzazioni GitHub/GitLab dai link HTML dei soli post pubblici, raggruppati per newsletter. Il numero è il conteggio degli articoli distinti che citano quella fonte; clic sul dominio apre la fonte, «Ultima citazione» apre il riferimento originale più recente. Nessun accesso aggiuntivo a Notion o a fonti esterne.
 - **Il riassunto** viene dalla colonna «Riassunto», soggetta al filtro `hold`. Se è vuota, si saltano i titoli iniziali e si cerca il primo blocco dopo le eventuali immagini. Da quel blocco si prendono le prime frasi solo se è un paragrafo.
 - **Una sezione nuova** è una voce in `src/data/notion.json`, con titolo, `topic` (l'indirizzo) e `topicName` (la voce dell'indice), `image` (un nome di `themes.json`) e `byline`, la firma in fondo a ogni notizia; la connessione Notion «Sito Brus» deve poter leggere quel database.
