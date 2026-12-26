@@ -16,11 +16,25 @@ export async function type(lines: HTMLElement[], calm: MediaQueryList) {
   cursor.className = 'cursor';
   const skip = new AbortController();
   const jobs = lines.map((line, index) => {
-    const text = line.textContent!;
+    // Le immagini nel testo valgono una lettera: un segnaposto le tiene al loro posto.
+    const images = [...line.querySelectorAll('img')];
+    const read = (node: Node): string => node instanceof HTMLImageElement
+      ? String.fromCharCode(0xe000 + images.indexOf(node))
+      : node.nodeType === Node.TEXT_NODE ? node.textContent! : [...node.childNodes].map(read).join('');
+    const text = read(line);
+    // Il logo e la parola che lo segue non vanno a capo separati.
+    const print = (into: HTMLElement, source: string) => into.replaceChildren(...source.split(/([\ue000-\ue0ff][\p{L}]*)/u).map((part) => {
+      const logo = images[part.charCodeAt(0) - 0xe000];
+      if (!logo) return part;
+      const pair = document.createElement('span');
+      pair.className = 'nowrap';
+      pair.append(logo.cloneNode(), part.slice(1));
+      return pair;
+    }));
     // La copia invisibile tiene il posto: la pagina non si muove mentre il testo cresce.
     const whole = document.createElement('span');
     whole.className = 'whole';
-    whole.textContent = text;
+    print(whole, text);
     const written = document.createElement('span');
     written.className = 'written';
     written.setAttribute('aria-hidden', 'true');
@@ -28,6 +42,7 @@ export async function type(lines: HTMLElement[], calm: MediaQueryList) {
     return {
       text,
       written,
+      print,
       finish() {
         written.remove();
         whole.classList.remove('whole');
@@ -42,27 +57,29 @@ export async function type(lines: HTMLElement[], calm: MediaQueryList) {
   lines.forEach((line) => line.addEventListener('click', finishAll, { signal: skip.signal }));
   show();
 
-  for (const { text, written, finish } of jobs) {
+  for (const { text, written, print, finish } of jobs) {
     const letters = [...segmenter.segment(text)].map((part) => part.segment);
-    const paper = document.createTextNode('');
+    const paper = document.createElement('span');
+    let typedSoFar = '';
+    const put = (next: string) => print(paper, typedSoFar = next);
     written.append(paper, cursor);
     let slip = Math.round(between(14, 34)); // a che lettera arriva il prossimo errore
     for (let i = 0; i < letters.length; i++) {
       if (i >= slip && i < letters.length - 4 && /\p{L}/u.test(letters[i])) {
-        const right = paper.data;
+        const right = typedSoFar;
         const near = KEYS[letters[i].toLowerCase()];
         const wrong = near ? any(near) : any(letters.filter((letter) => letter !== letters[i] && /\p{L}/u.test(letter)));
         // Se ne accorge dopo qualche lettera, torna indietro e riscrive.
         const typed = [wrong, ...letters.slice(i + 1, i + 1 + Math.round(between(0, 3)))];
         for (const letter of typed) {
-          paper.data += letter;
+          put(typedSoFar + letter);
           await wait(between(30, 70));
           if (skip.signal.aborted) return;
         }
         await wait(between(220, 420));
         if (skip.signal.aborted) return;
         for (let k = typed.length - 1; k >= 0; k--) {
-          paper.data = right + typed.slice(0, k).join('');
+          put(right + typed.slice(0, k).join(''));
           await wait(between(45, 80));
           if (skip.signal.aborted) return;
         }
@@ -70,7 +87,7 @@ export async function type(lines: HTMLElement[], calm: MediaQueryList) {
         if (skip.signal.aborted) return;
         slip = i + Math.round(between(38, 75));
       }
-      paper.data += letters[i];
+      put(typedSoFar + letters[i]);
       await wait(/[.,:;。，、।،]/.test(letters[i]) ? between(120, 240) : between(12, 42));
       if (skip.signal.aborted) return;
     }

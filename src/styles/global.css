@@ -478,7 +478,8 @@ html:not(.js) .flow:has(.newsletter-cover) .track { display: none; }
 .magi-cover img { object-fit: contain; }
 .magi-cover .cover-link:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
 #magi-news { scroll-margin-block-start: 16px; }
-.magi-legend { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 20px; }
+.nowrap { white-space: nowrap; }
+.inline-logo { display: inline-block; width: 20px; height: 20px; margin-inline-end: 4px; vertical-align: text-bottom; image-rendering: pixelated; }
 .magi-empty { margin-top: 20px; }
 .source-register { margin-top: 16px; }
 .source-register > summary { min-height: 44px; }

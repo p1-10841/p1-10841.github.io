@@ -49,6 +49,7 @@ Sotto ogni notizia una freccia apre nella carta il testo completo del database, 
 Il menu ha tre rami: Portfolio, Newsletters e Playbooks (prima «Guide e tutorial»). L’etichetta «News» non c’è più.
 
 La descrizione delle newsletter si scrive da sola, come il testo di «Chi sono».
+In Magi System i loghi dei tre fornitori stanno nella descrizione, davanti al nome; la riga sotto la data non c’è più.
 
 La ricerca nelle notizie è una barra sola, con una lente a pixel e il suggerimento al suo interno.
 Al posto della freccia, una linguetta viola nell’angolo della carta apre la notizia.
