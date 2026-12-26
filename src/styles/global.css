@@ -532,8 +532,6 @@ html:not(.js) .search { display: none; }
 .news-body pre { padding: 10px; overflow: auto; }
 .card .news-body a, .news .news-body a { text-decoration: underline; }
 .news-external { font-size: 0.8em; color: var(--quiet); }
-.news-detail { display: inline-block; margin-top: 6px; font-size: 13px; }
-.news-detail:before { content: '· '; }
 
 .story .body { padding-block: 8px; }
 .story .rail { --y: 38px; }

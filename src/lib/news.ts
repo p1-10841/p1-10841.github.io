@@ -1,6 +1,6 @@
 import { prepare, search } from './search.js';
 
-interface Entry { url: string; sourceUrl?: string; title: string; summary?: string; text: string; day: string; provider?: { name: string; image: string }; release?: string }
+interface Entry { url: string; sourceUrl?: string; title: string; summary?: string; text: string; day: string; provider?: { name: string; image: string }; release?: string; html?: string }
 const most = 30;
 
 for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
@@ -15,7 +15,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
     .then((entries: Entry[]) => prepare(entries))
     .catch((error) => { index = undefined; throw error; });
 
-  const item = ({ url, sourceUrl, title, summary, day, provider, release }: Entry) => {
+  const item = ({ url, sourceUrl, title, summary, day, provider, release, html }: Entry) => {
     const li = document.createElement('li');
     const heading = document.createElement('h3');
     const link = document.createElement('a');
@@ -61,11 +61,21 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
     link.append(heading, text, time);
     li.append(link);
     if (sourceUrl) {
-      const detail = document.createElement('a');
-      detail.href = url;
-      detail.className = 'news-detail quiet';
-      detail.textContent = form.dataset.details!;
-      li.append(detail);
+      // La stessa freccia delle schede; il testo è quello che la pagina della notizia mostra già.
+      const more = document.createElement('details');
+      more.className = 'news-more';
+      const toggle = document.createElement('summary');
+      toggle.title = form.dataset.details!;
+      toggle.setAttribute('aria-label', form.dataset.details!);
+      const chevron = document.createElement('span');
+      chevron.setAttribute('aria-hidden', 'true');
+      chevron.textContent = '▾';
+      toggle.append(chevron);
+      const body = document.createElement('div');
+      body.className = 'news-body';
+      body.innerHTML = html ?? '';
+      more.append(toggle, body);
+      li.append(more);
     }
     return li;
   };
