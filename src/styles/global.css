@@ -464,6 +464,8 @@ h4 { margin: 0; font-size: 16px; line-height: 1.45; }
 .newsletter-cover img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; image-rendering: pixelated; }
 .newsletter-cover > img { position: absolute; inset: 0; }
 .cover-ghost { position: absolute; inset: 0; pointer-events: none; }
+/* Senza JavaScript il pesce non sa dov'è il primo nodo, sotto la copertina: non si mostra. */
+html:not(.js) .flow:has(.newsletter-cover) .track { display: none; }
 .newsletter-about { margin-bottom: 12px; }
 /* La copertina resta nella zona del contenuto: la timeline sale fino in cima. */
 .newsletter-cover { width: calc(100% - var(--rail)); }
