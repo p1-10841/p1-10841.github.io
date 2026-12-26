@@ -322,7 +322,7 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
 
 /* Scrittura da destra: cambia il testo, non l'impianto. */
 [dir="rtl"] .app, [dir="rtl"] .menu ul, [dir="rtl"] .languages { direction: ltr; }
-[dir="rtl"] :is(.menu a, .group > span, .body, .date, .leg, .kb, .keys > a) { direction: rtl; }
+[dir="rtl"] :is(.menu a, .group > span, .body, .date, .leg, .kb) { direction: rtl; }
 [dir="rtl"] .leg li::before { margin: 0 0 0 8px; }
 
 /* Barra: tema e lingua. */
@@ -519,7 +519,7 @@ html:not(.js) .search { display: none; }
 .story .body { padding-block: 8px; }
 .story .rail { --y: 38px; }
 .story .card::after, .story .rail::before { content: ""; position: absolute; top: 26px; height: 4px; background: var(--green); }
-.story .card::after { left: calc(100% + 2px); width: var(--trunk); }
+.story .card::after { left: calc(100% + 2px); width: 40px; }
 .story .rail::before { top: calc(var(--y) - 2px); left: 0; width: var(--trunk); }
 .day { position: relative; isolation: isolate; }
 .day .body { padding-block: 0; }
