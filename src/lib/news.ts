@@ -9,7 +9,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
   const status = form.querySelector('[role="status"]')!;
   const list = form.nextElementSibling as HTMLUListElement;
   // Mentre si cerca, i risultati prendono il posto dei giorni.
-  const rest = [...form.closest('.flow')!.querySelectorAll<HTMLElement>('.row:not(:has(.search))')];
+  const rest = [...form.closest('.flow')!.querySelectorAll('.top ~ *')];
   let index: Promise<{ entries: Entry[]; prepared: ReturnType<typeof prepare> }> | undefined;
   const load = () => index ??= fetch(form.dataset.index!)
     .then((response) => { if (!response.ok) throw new Error(String(response.status)); return response.json(); })
@@ -39,6 +39,17 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
     text.textContent = summary ?? '';
     time.className = 'quiet';
     time.dateTime = time.textContent = day;
+    if (release) {
+      const tag = document.createElement('span');
+      tag.className = 'release';
+      tag.dir = 'ltr';
+      tag.textContent = release;
+      const spoken = document.createElement('span');
+      spoken.className = 'sr';
+      spoken.textContent = `${form.dataset.release} `;
+      tag.prepend(spoken);
+      link.append(tag);
+    }
     if (provider) {
       const badge = document.createElement('span');
       badge.className = 'provider-badge';
@@ -50,17 +61,6 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
       name.textContent = provider.name;
       badge.append(img, name);
       link.append(badge);
-    }
-    if (release) {
-      const tag = document.createElement('span');
-      tag.className = 'release';
-      tag.dir = 'ltr';
-      tag.textContent = release;
-      const spoken = document.createElement('span');
-      spoken.className = 'sr';
-      spoken.textContent = `${form.dataset.release} `;
-      tag.prepend(spoken);
-      link.append(tag);
     }
     link.append(heading, text, time);
     li.append(link);
@@ -102,8 +102,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
     }
     list.replaceChildren(...found.slice(0, most).map(item));
     list.hidden = !found.length;
-    form.closest('.flow')!.classList.toggle('searching', found.length > 0); // il pesce non passa sui risultati
-    for (const part of rest) part.hidden = found.length > 0;
+    for (const part of rest) part.toggleAttribute('hidden', found.length > 0);
     status.textContent = message;
   }
   input.addEventListener('focus', () => { load().catch(() => {}); }, { once: true });

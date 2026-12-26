@@ -53,7 +53,7 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
   };
   /** Le notizie in vista: i risultati della ricerca, oppure le schede e i giorni. */
   const result = (by: number) => {
-    const all = [...document.querySelectorAll<HTMLElement>('.found a, .card a, .day > details > summary, .day[open] a, .day details[open] a')].filter((link) => !link.closest('.news-body'))
+    const all = [...document.querySelectorAll<HTMLElement>('.found a, .card a:not(details:not([open]) *), .day > details > summary')].filter((link) => !link.closest('.news-body'))
       .filter((el) => el.getClientRects().length);
     const now = all.indexOf(document.activeElement as HTMLElement);
     const next = all[now < 0 ? (by > 0 ? by - 1 : all.length + by) : Math.max(0, Math.min(all.length - 1, now + by))];
@@ -112,7 +112,7 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
   }
   function draw() {
     const query = input!.value.trim();
-    found = query ? search(commands, query) as Command[] : commands.map(({ entry }) => entry as Command);
+    found = query ? search(commands, query) as Command[] : commands.map(({ entry }: { entry: unknown }) => entry as Command);
     // Chi scrive il nome intero di un comando lo trova per primo, anche se altre voci somigliano; «l» vale «lang».
     const name = query.toLowerCase() === 'l' ? 'lang' : query.toLowerCase();
     const all: Command[] = commands.map(({ entry }: { entry: unknown }) => entry as Command);

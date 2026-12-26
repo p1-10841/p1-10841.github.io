@@ -14,16 +14,14 @@ function httpURL(address) {
 export function isRelease(address) {
   const url = httpURL(address);
   if (!url) return false;
-  // Le note di rilascio stanno anche nel percorso, o nell'ancora del testo citato.
-  return url.pathname.split('/').some((part) => /(^|-)(releases|release-notes|changelog)$/i.test(part));
+  // Le note di rilascio si riconoscono da una parte qualunque del percorso.
+  return url.pathname.split('/').some((part) => /^(releases|(.+-)?(release-notes|changelog))(\.(md|html?|txt))?$/i.test(part));
 }
 
-/** Il numero di versione di un rilascio: dal tag nell'indirizzo, altrimenti in fondo al titolo. */
-export function releaseNumber(address, title = '') {
-  if (!isRelease(address)) return '';
-  const tag = httpURL(address).pathname.match(/\/releases\/tag\/([^/]+)/)?.[1] ?? '';
-  const version = /\d+(\.\d+)+(-[0-9A-Za-z.]+)?$/;
-  return (decodeURIComponent(tag).match(version) ?? title.trim().match(version))?.[0] ?? '';
+/** Il numero di versione di un rilascio, dal tag nell'indirizzo; altrimenti vuoto. */
+export function releaseNumber(address) {
+  const tag = httpURL(address)?.pathname.match(/\/releases\/tag\/(.+?)\/?$/)?.[1] ?? '';
+  return tag.split(/[/@]|%2f|%40/i).at(-1).match(/\d+(\.\d+)+[0-9A-Za-z.-]*/)?.[0] ?? '';
 }
 
 function sourceOf(address) {

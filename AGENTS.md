@@ -9,10 +9,10 @@ npm ci                  # dipendenze dal lockfile
 npm run dev             # http://localhost:4321, bozze visibili
 npm run build           # sito statico in dist/
 npm run preview         # serve dist/
-npm test                # prove dello script di Notion, della ricerca e dei tasti
+npm test                # prove automatiche
 ```
 
-Le prove automatiche coprono lo script di Notion, la ricerca nelle notizie e i tasti (`npm test`). Per il resto la prova è `npm run build`, poi la pagina guardata nel browser (computer e telefono, tema chiaro e scuro).
+Le prove automatiche coprono lo script di Notion, le fonti, la ricerca nelle notizie, la posizione delle carte e i tasti (`npm test`). Per il resto la prova è `npm run build`, poi la pagina guardata nel browser (computer e telefono, tema chiaro e scuro).
 
 ## Pubblicazione
 
@@ -37,7 +37,7 @@ Astro 5 statico, CSS semplice, nessun framework per l'interfaccia.
 | CV scaricabile: italiano per l'italiano e i dialetti, inglese per il resto | `public/CV-Mattia-Bruscia-IT.pdf`, `-EN.pdf` |
 | Nota sulla privacy | `src/pages/privacy.astro` |
 
-Script nel browser, in `src/lib/`: `page.ts` (indice, frecce, timeline), `fish.ts` (il pesce palla), `glitch.ts` (il nome e i titoli: un effetto diverso a ogni visita), `portrait.ts` (il ritratto che si spaventa), `gaze.ts` (il ritratto che segue il mouse, batte le palpebre, muove le sopracciglia, ogni tanto si addormenta e si agita quando il puntatore è vicino), `typing.ts` (la scrittura da terminale), `controls.ts` (tema, lingua, modulo), `news.ts` e `search.js` (la ricerca nelle notizie, che tollera errori di battitura), `keys.ts` e `keymap.js` (i tasti in stile Neovim: un tasto nuovo entra in `keymap.js`, con la sua prova, e nella guida `Keys.astro`). `rail.ts` disegna la timeline in build.
+Script nel browser, in `src/lib/`: `page.ts` (indice, frecce, timeline), `fish.ts` (il pesce palla), `glitch.ts` (il nome e i titoli: un effetto diverso a ogni visita), `portrait.ts` (il ritratto che si spaventa), `gaze.ts` (il ritratto che segue il mouse, batte le palpebre, muove le sopracciglia, ogni tanto si addormenta e si agita quando il puntatore è vicino), `typing.ts` (la scrittura da terminale), `controls.ts` (tema, lingua, modulo), `news.ts` e `search.js` (la ricerca nelle notizie, che tollera errori di battitura), `keys.ts` e `keymap.js` (i tasti in stile Neovim: un tasto nuovo entra in `keymap.js`, con la sua prova, e nella guida `Keys.astro`). `rail.ts` disegna in build la timeline della pagina principale.
 
 ## Regole
 
@@ -61,7 +61,7 @@ Ogni ora `site.yml` lancia `scripts/notion.mjs`, che scarica tutte le voci trann
 - **Fonti utilizzate**: la pagina News ricava in build i domini e le organizzazioni GitHub/GitLab dai link HTML dei soli post pubblici, raggruppati per newsletter. Il numero è il conteggio degli articoli distinti che citano quella fonte; clic sul dominio apre la fonte, «Ultima citazione» apre il riferimento originale più recente. Nessun accesso aggiuntivo a Notion o a fonti esterne.
 - **Il riassunto** viene dalla colonna «Riassunto», soggetta al filtro `hold`. Se è vuota, si saltano i titoli iniziali e si cerca il primo blocco dopo le eventuali immagini. Da quel blocco si prendono le prime frasi solo se è un paragrafo.
 - **Una sezione nuova** è una voce in `src/data/notion.json`, con titolo, `topic` (l'indirizzo) e `topicName` (la voce dell'indice), `image` (un nome di `themes.json`) e `byline`, la firma in fondo a ogni notizia; la connessione Notion «Sito Brus» deve poter leggere quel database.
-- **Magi System** raggruppa tre fonti Notion che condividono il topic `magi-system`; restano cartelle separate per gli articoli, con un indice e una ricerca comuni. Le immagini brand in `public/magi/` sono emblemi a 16×16 pixel; `cover.png` è la copertina fornita dal proprietario, ritagliata e senza la scritta in alto a destra, mostrata in un banner orizzontale che resta nella zona del contenuto senza coprire la timeline (il disegno di Magi intero, con il suo giallo ai lati), senza bordi, con resa pixelata e link «Avanti» alla rassegna. Cybersecurity usa la sua copertina orizzontale in `public/cyber/cover.png`; entrambe non hanno un titolo visibile (il nome è già nell’indice), hanno un leggero disturbo dell’immagine (`Glitch.flicker`), e sotto il banner la descrizione (`newsAbout` in `src/i18n/`) e la data. Fonte ufficiale obbligatoria e verificata contro i domini/organizzazioni configurati; se manca la data di pubblicazione, si usa la data di rilevamento. Gli ID sono stabili e non espongono l’UUID della pagina Notion. Un campo `onboarding` temporaneo consente di non bloccare il resto del sito se la connessione di sola lettura a una nuova fonte non è ancora concessa: va rimosso appena verificata la connessione.
+- **Magi System** raggruppa tre fonti Notion che condividono il topic `magi-system`; restano cartelle separate per gli articoli, con un indice e una ricerca comuni. Le immagini brand in `public/magi/` sono emblemi a 16×16 pixel; `cover.png` è la copertina fornita dal proprietario, ritagliata e senza la scritta in alto a destra, mostrata in un banner orizzontale largo quanto la pagina, con la linea della timeline che comincia sotto la ricerca (il disegno di Magi intero, con il suo giallo ai lati), senza bordi, con resa pixelata e link «Avanti» alla rassegna. Cybersecurity usa la sua copertina orizzontale in `public/cyber/cover.png`; entrambe non hanno un titolo visibile (il nome è già nell’indice), hanno un leggero disturbo dell’immagine (`Glitch.flicker`), e sotto il banner la descrizione (`newsAbout` in `src/i18n/`) e la data. Fonte ufficiale obbligatoria e verificata contro i domini/organizzazioni configurati; se manca la data di pubblicazione, si usa la data di rilevamento. Gli ID sono stabili e non espongono l’UUID della pagina Notion. Un campo `onboarding` temporaneo consente di non bloccare il resto del sito se la connessione di sola lettura a una nuova fonte non è ancora concessa: va rimosso appena verificata la connessione.
 - **Escono le sezioni di `keep` e i sottotitoli datati al loro interno.** Il filtro accetta titoli, paragrafi, elenchi semplici, immagini isolate e codice. Un formato sconosciuto nel testo da pubblicare o un termine di `hold` nel titolo, nell'ID o nel testo da pubblicare ferma la voce. Il registro riporta l'ID della pagina e il motivo, senza testo della voce.
 - **Per anticipare il ritiro di una notizia**, metti la spunta e avvia il workflow Site dalla scheda Actions sul ramo `main`.
 - **La chiave** `NOTION_TOKEN` sta nei segreti di Actions, è di sola lettura e arriva solo al passo che scarica le notizie.
@@ -74,7 +74,7 @@ Nelle pagine dei temi la linea sta al centro, con un ramo per famiglia (`News.as
 - **Famiglie:** in Zero Day vengono dai «Temi» di Notion (`families` in `notion.json`; la prima senza `match` è quella di ripiego); in Magi System sono i fornitori.
 - **Etichette:** ogni etichetta ha la sua immagine a pixel in `themes.json` (scelta di Mattia). Un’etichetta nuova arriva con il suo disegno.
 - **Rilasci:** una notizia il cui link porta a un rilascio (`isRelease` in `src/lib/sources.mjs`) mostra in alto a destra il numero di versione, senza parole (`releaseNumber`); senza numero, un piccolo rombo.
-- **Rami:** ognuno nasce dal tronco nel giorno della sua prima notizia e sale fino a oggi. I giorni chiusi non hanno linea.
+- **Rami:** ognuno nasce dal tronco nel giorno della sua prima notizia e sale fino a oggi. I giorni chiusi non hanno linea, tranne quelli sopra un giorno aperto.
 
 ## Messaggi
 

@@ -71,7 +71,7 @@ svg { display: block; shape-rendering: crispEdges; fill: currentColor; }
 .role { margin-top: 86px; padding-bottom: 8px; font-weight: 700; }
 .io { position: absolute; right: 0; bottom: 0; width: 156px; }
 
-.menu { padding: 8px 0; overflow: auto; }
+.menu { padding: 8px 0; overflow: hidden auto; }
 .menu a { display: block; padding-block: 4px; padding-inline: 36px 20px; text-decoration: none; }
 .menu .branch { padding-inline-start: 20px; font-weight: 700; color: var(--violet); }
 .area + .area { margin-top: 10px; padding-top: 10px; border-top: 2px solid var(--edge); }
@@ -88,7 +88,7 @@ svg { display: block; shape-rendering: crispEdges; fill: currentColor; }
 .contacts a { display: flex; align-items: center; gap: 12px; min-height: 40px; text-decoration: none; }
 .contacts span { border-bottom: 2px solid currentColor; overflow-wrap: anywhere; }
 
-/* Riquadro dei contenuti. La timeline occupa la colonna a destra dove presente. */
+/* Riquadro dei contenuti. Nella pagina principale la timeline occupa la colonna a destra. */
 .det { position: relative; grid-area: 1 / 2 / 3; min-height: 0; padding: 0; overflow: auto; background: var(--paper); }
 .det:focus { outline: 0; }
 .flow { --rail: 211px; --trunk: 28px; --fish: 52px; --head: 72px; position: relative; }
@@ -100,7 +100,7 @@ svg { display: block; shape-rendering: crispEdges; fill: currentColor; }
   content: "";
   position: absolute;
   inset: 0 0 0 auto;
-  box-sizing: border-box; /* la linea sta dentro la colonna: la copertina non la copre */
+  box-sizing: border-box;
   width: var(--rail);
   border-left: 2px solid var(--edge);
   background: var(--shade);
@@ -455,22 +455,15 @@ h4 { margin: 0; font-size: 16px; line-height: 1.45; }
 .masthead .t { margin: 0; padding: 0; }
 .masthead .t .px { width: calc(var(--w) * 5px); }
 .top .body { padding-top: 32px; }
-.top .rail { --y: 72px; }
 .masthead p { margin-top: 10px; }
-.magi-subtitle { color: var(--quiet); font-size: 15px; }
 .newsletter-cover { display: block; position: relative; width: 100%; max-width: none; aspect-ratio: 11 / 5; margin: 0; border: 0; overflow: hidden; }
 .newsletter-cover .cover-link { position: absolute; inset: 0; display: block; }
 .newsletter-cover img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; image-rendering: pixelated; }
 .newsletter-cover > img { position: absolute; inset: 0; }
 .cover-ghost { position: absolute; inset: 0; pointer-events: none; }
-/* Nelle newsletter la linea verde va da cima a fondo, anche accanto alla copertina. */
-.flow:has(.newsletter-cover)::before { background: linear-gradient(var(--green), var(--green)) calc(var(--trunk) - 4px) 0 / 4px 100% no-repeat, var(--shade); }
-@media (max-width: 1100px) { .flow:has(.newsletter-cover)::before { background-position-x: calc(var(--trunk) - 2px); } }
 /* Senza JavaScript il pesce non sa dov'è il primo nodo, sotto la copertina: non si mostra. */
 html:not(.js) .flow:has(.newsletter-cover) .track { display: none; }
 .newsletter-about { margin-bottom: 12px; }
-/* La copertina resta nella zona del contenuto: la timeline sale fino in cima. */
-.newsletter-cover { width: calc(100% - var(--rail)); }
 .newsletter-date { margin-bottom: 12px; }
 .magi-cover { background: #ffd300; }
 /* Il disegno di Magi si vede intero, con i loghi; ai lati continua il suo giallo. */
@@ -502,7 +495,6 @@ html:not(.js) .flow:has(.newsletter-cover) .track { display: none; }
 .post-provider + h1 { margin-top: 4px; }
 .search { margin-top: 20px; }
 html:not(.js) .search { display: none; }
-.flow.searching .track { display: none; }
 .search .bar { display: flex; gap: 8px; }
 .search .filter { position: relative; flex: none; border: 0; }
 .search .filter > summary { justify-content: center; width: 46px; height: 100%; min-height: 0; border: 2px solid var(--edge); background: var(--shade); }
@@ -537,8 +529,8 @@ html:not(.js) .search { display: none; }
 .card .news-primary:hover, .news .news-primary:hover { text-decoration: none; }
 .news-primary:is(:hover, :focus-visible) :is(h3, h4) { text-decoration: underline; }
 .news > li { position: relative; }
-.found .release + h3 { padding-inline-end: 90px; }
-.release { position: absolute; top: 14px; right: 14px; padding: 1px 8px; border: 2px dashed var(--violet); color: var(--violet); font-size: 12px; font-weight: 700; line-height: 18px; }
+.release { float: right; max-width: 100%; margin: 14px 14px 4px 12px; padding: 1px 8px; overflow-wrap: anywhere; border: 2px dashed var(--violet); color: var(--violet); font-size: 12px; font-weight: 700; line-height: 18px; }
+.card .release { margin: -2px -6px 4px 12px; }
 /* La notizia si apre da una linguetta viola nell'angolo, come una pagina piegata. */
 .news-more { border: 0; margin-top: 8px; }
 .news-more > summary { justify-content: flex-start; width: 40px; min-height: 40px; }
@@ -562,35 +554,12 @@ html:not(.js) .search { display: none; }
 .card .news-body a, .news .news-body a { text-decoration: underline; }
 .news-external { font-size: 0.8em; color: var(--quiet); }
 
-.story .body { padding-block: 8px; }
-.story .rail { --y: 38px; }
-.story .card::after, .story .rail::before { content: ""; position: absolute; top: 26px; height: 4px; background: var(--green); }
-.story .card::after { left: calc(100% + 2px); width: 40px; }
-.story .rail::before { top: calc(var(--y) - 2px); left: 0; width: var(--trunk); }
 .day { position: relative; isolation: isolate; }
-.day .body { padding-block: 0; }
-.day .rail { --y: 24px; }
-.day:has(.before) .rail { --y: 78px; }
-.day .rail .n { width: 10px; height: 10px; left: calc(var(--x) - 5px); top: calc(var(--y) - 5px); }
-.day:has(details[open]) .rail .l.to { bottom: 0; }
-.day .news .n {
-  position: absolute;
-  z-index: 1;
-  right: calc(var(--rail) - var(--x) - 5px);
-  margin-top: 7px;
-  width: 10px;
-  height: 10px;
-  background: var(--k);
-  outline: 4px solid var(--shade);
-}
-.before { padding: 24px 0 6px; font-size: 17px; line-height: 24px; }
 details { border-top: 2px solid var(--edge); }
 summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font-weight: 700; cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
 summary:hover { background: var(--shade); }
 summary .quiet { font-weight: 400; }
-details .news { margin: 4px 0 24px; }
-.flow > .day:nth-last-child(2) .body { padding-bottom: 40px; }
 .post pre { padding: 16px; overflow: auto; background: var(--shade) !important; }
 
 /* About come in un terminale. Se lo script non parte, dopo tre secondi il testo appare lo stesso. */
@@ -604,9 +573,8 @@ details .news { margin: 4px 0 24px; }
 
 /* Notizie: la linea sta al centro e si divide in un ramo per famiglia. */
 .flow.tree { --lanes: 160px; --trunk: 80px; padding-bottom: 40px; }
-.tree::before, .tree .veil { display: none; }
+.tree::before { display: none; }
 .tree .row { display: block; }
-.tree .newsletter-cover { width: 100%; margin: 0; }
 .tree .track { left: calc(50% - var(--lanes) / 2); right: auto; width: var(--lanes); }
 .tree .branches { position: relative; grid-area: 1 / 2; }
 .tree .branches i { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; }
@@ -616,7 +584,7 @@ details .news { margin: 4px 0 24px; }
 .tree .head .branches { width: var(--lanes); height: 100%; margin: auto; }
 .tree .head .branches b { top: 24px; }
 .tree .leaf { display: grid; grid-template-columns: minmax(0, 1fr) var(--lanes) minmax(0, 1fr); margin-top: calc(0px - var(--su)); padding-inline: 24px; }
-.tree .leaf > .card { grid-area: 1 / 1; margin-block: calc(9px + var(--dy)) 9px; border-top: 6px solid var(--c); }
+.tree .leaf > .card { grid-area: 1 / 1; min-height: 128px; margin-block: calc(9px + var(--dy)) 9px; border-top: 6px solid var(--c); }
 .tree .leaf.dx > .card { grid-column: 3; }
 .tree .card::after { content: ""; position: absolute; top: 29px; left: calc(100% + 2px); width: calc(var(--lanes) * var(--n) - 2px); height: 4px; background: var(--c); }
 /* Aperta, la scheda si allarga fino all'altro lato e passa sopra i rami; le vicine non le salgono addosso. */
@@ -624,8 +592,10 @@ details .news { margin: 4px 0 24px; }
 .tree .leaf > .card:has(.news-more[open])::after { display: none; }
 .tree .leaf:has(.news-more[open]), .tree .leaf:has(.news-more[open]) + .leaf { margin-top: 0; }
 .tree:has(.card .news-more[open]) .diver { z-index: 1; }
+/* Nelle carte larghe il testo usa tutta la larghezza, e il numero di versione resta nell’angolo. */
+.tree .leaf > .card:has(.news-more[open]) > *, .found > .card > * { max-width: none; }
 .tree .dx > .card::after { left: auto; right: calc(100% + 2px); width: calc(var(--lanes) * (1 - var(--n)) - 2px); }
-.family { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; }
+.family { display: inline-flex; align-items: center; gap: 8px; margin-block: 4px 8px; font-size: 13px; }
 .family .emblem { width: 32px; height: 32px; }
 .tree .roots { display: block; width: var(--lanes); height: 74px; margin: auto; overflow: visible; fill: none; stroke-width: 4; }
 .tree .roots path { vector-effect: non-scaling-stroke; }
@@ -670,6 +640,7 @@ details .news { margin: 4px 0 24px; }
   .tree .leaf { grid-template-columns: var(--lanes) minmax(0, 1fr); margin-top: 0; padding-inline: 0 12px; }
   .tree .leaf > .branches { grid-area: 1 / 1; }
   .tree .leaf > .card { grid-column: 2; margin-inline-start: 12px; padding: 14px; }
+  .card .release { margin: 0 0 4px 12px; }
   .tree .leaf > .card::after { left: auto; right: calc(100% + 2px); width: calc(var(--lanes) * (1 - var(--n)) + 10px); }
   .tree .day > details > summary { padding-inline: calc(var(--lanes) + 12px) 12px; }
   .tree .day > details > summary::before { inset-inline: calc(var(--lanes) + 12px) 12px; }
@@ -706,6 +677,8 @@ details .news { margin: 4px 0 24px; }
   .menu ul { display: flex; overflow-x: auto; }
   .menu li a { padding: 10px 14px; white-space: nowrap; }
   .menu a.branch[aria-current] { background: var(--paper); color: var(--violet); }
+  /* Il disturbo di una voce non deve far comparire le barre di scorrimento. */
+  .menu li { overflow: clip; }
   .kb, .mode { display: none; }
   .languages ul { grid-template-columns: 1fr 1fr; }
   .languages { padding: 12px; }
@@ -735,14 +708,9 @@ details .news { margin: 4px 0 24px; }
   .t .px { width: calc(var(--w) * 5px); }
   .lg { font-size: 19px; }
   .track { inset: 0 auto 0 0; }
-  .story .card { padding: 14px; }
-  .story .card::after { left: auto; right: calc(100% + 2px); width: 18px; }
-  .story .rail::before { left: var(--trunk); width: calc(var(--rail) - var(--trunk)); }
-  .day .news .n { right: auto; left: calc(var(--x) - 5px); outline-width: 2px; }
   .masthead { gap: 14px; }
   .masthead .emblem { width: 56px; height: 56px; }
   .masthead .t .px { width: calc(var(--w) * 3px); }
-  .newsletter-cover { margin-left: var(--rail); }
 }
 
 @media (max-width: 700px) {

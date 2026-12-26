@@ -46,18 +46,30 @@ test('si riconosce un collegamento che porta a un rilascio', () => {
     'https://claude.com/changelog',
     'https://help.openai.com/en/articles/9624314-model-release-notes#:~:text=Retiring',
     'https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes',
+    'https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md',
   ]) assert.equal(isRelease(url), true, url);
-  for (const url of ['https://openai.com/index/a-story/', 'https://www.anthropic.com/research/tools', 'https://example.com/press-releases-are-not', '', undefined]) {
+  for (const url of ['https://openai.com/index/a-story/', 'https://www.anthropic.com/research/tools', 'https://example.com/press-releases-are-not', 'https://www.ftc.gov/news-events/news/press-releases/2026/12/example', 'https://example.com/news-releases/data-breach', '', undefined]) {
     assert.equal(isRelease(url), false, String(url));
   }
 });
 
-test('il numero di un rilascio viene dal tag o dalla fine del titolo', () => {
-  assert.equal(releaseNumber('https://github.com/openai/codex/releases/tag/rust-v0.180.0', 'Codex CLI'), '0.180.0');
-  assert.equal(releaseNumber('https://github.com/anthropics/claude-code/releases/tag/v2.1.358', 'x'), '2.1.358');
-  assert.equal(releaseNumber('https://antigravity.google/releases', 'Antigravity 1.4.2'), '1.4.2');
-  assert.equal(releaseNumber('https://help.openai.com/en/articles/1-model-release-notes', 'Retiring GPT-5.6 Sol in Codex'), '');
-  assert.equal(releaseNumber('https://openai.com/index/a-story/', 'Story 1.0'), '');
+test('il numero di un rilascio viene solo dal tag nell’indirizzo', () => {
+  for (const [url, number] of [
+    ['https://github.com/openai/codex/releases/tag/rust-v0.180.0', '0.180.0'],
+    ['https://github.com/anthropics/claude-code/releases/tag/v2.1.358', '2.1.358'],
+    ['https://github.com/a/b/releases/tag/v1.0.0-beta.2', '1.0.0-beta.2'],
+    ['https://github.com/a/b/releases/tag/%40scope%2Fpkg%401.2.3', '1.2.3'],
+    ['https://github.com/a/b/releases/tag/0.1.0a4', '0.1.0a4'],
+    ['https://github.com/a/b/releases/tag/v1.2.3.post1', '1.2.3.post1'],
+    ['https://github.com/googleapis/google-cloud-go/releases/tag/storage/v1.43.0', '1.43.0'],
+    ['https://github.com/a/b/releases/tag/v1.2.3/', '1.2.3'],
+    ['https://github.com/k3s-io/k3s/releases/tag/v1.30.5%2Bk3s1', '1.30.5'],
+    ['https://github.com/a/b/releases/tag/v3', ''],
+    ['https://github.com/a/b/releases/tag/v1%', ''],
+    ['https://antigravity.google/releases', ''],
+    ['https://openai.com/index/a-story/', ''],
+    [undefined, ''],
+  ]) assert.equal(releaseNumber(url), number, String(url));
 });
 
 test('la categoria è il fornitore dove c’è, altrimenti la famiglia della notizia', () => {
