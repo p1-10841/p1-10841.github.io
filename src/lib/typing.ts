@@ -1,4 +1,5 @@
 // I testi con la classe `typed` si scrivono da soli, come in un terminale: qualche errore, la cancellazione, la correzione.
+// Finiti, dopo cinque secondi si cancellano con il tasto indietro e si riscrivono.
 const KEYS: Record<string, string> = {
   a: 'sq', b: 'vn', c: 'xv', d: 'sf', e: 'wr', f: 'dg', g: 'fh', h: 'gj', i: 'uo', j: 'hk', k: 'jl', l: 'kò', m: 'n',
   n: 'bm', o: 'ip', p: 'o', q: 'wa', r: 'et', s: 'ad', t: 'ry', u: 'yi', v: 'cb', w: 'qe', x: 'zc', y: 'tu', z: 'xs',
@@ -57,41 +58,57 @@ export async function type(lines: HTMLElement[], calm: MediaQueryList) {
   lines.forEach((line) => line.addEventListener('click', finishAll, { signal: skip.signal }));
   show();
 
-  for (const { text, written, print, finish } of jobs) {
-    const letters = [...segmenter.segment(text)].map((part) => part.segment);
+  // Scrive tutte le righe, aspetta, cancella con il tasto indietro e ricomincia. Un click ferma tutto e lascia il testo intero.
+  const pause = async (ms: number) => { await wait(ms); return !skip.signal.aborted; };
+  const rows = jobs.map(({ text, written, print }) => {
     const paper = document.createElement('span');
-    let typedSoFar = '';
-    const put = (next: string) => print(paper, typedSoFar = next);
-    written.append(paper, cursor);
-    let slip = Math.round(between(14, 34)); // a che lettera arriva il prossimo errore
-    for (let i = 0; i < letters.length; i++) {
-      if (i >= slip && i < letters.length - 4 && /\p{L}/u.test(letters[i])) {
-        const right = typedSoFar;
-        const near = KEYS[letters[i].toLowerCase()];
-        const wrong = near ? any(near) : any(letters.filter((letter) => letter !== letters[i] && /\p{L}/u.test(letter)));
-        // Se ne accorge dopo qualche lettera, torna indietro e riscrive.
-        const typed = [wrong, ...letters.slice(i + 1, i + 1 + Math.round(between(0, 3)))];
-        for (const letter of typed) {
-          put(typedSoFar + letter);
-          await wait(between(30, 70));
-          if (skip.signal.aborted) return;
+    const row = {
+      letters: [...segmenter.segment(text)].map((part) => part.segment),
+      written,
+      paper,
+      shown: '',
+      put(next: string) { print(paper, row.shown = next); },
+    };
+    written.append(paper);
+    return row;
+  });
+
+  while (true) {
+    for (const row of rows) {
+      const { letters, put } = row;
+      row.written.append(cursor);
+      let slip = Math.round(between(14, 34)); // a che lettera arriva il prossimo errore
+      for (let i = 0; i < letters.length; i++) {
+        if (i >= slip && i < letters.length - 4 && /\p{L}/u.test(letters[i])) {
+          const right = row.shown;
+          const near = KEYS[letters[i].toLowerCase()];
+          const wrong = near ? any(near) : any(letters.filter((letter) => letter !== letters[i] && /\p{L}/u.test(letter)));
+          // Se ne accorge dopo qualche lettera, torna indietro e riscrive.
+          const typed = [wrong, ...letters.slice(i + 1, i + 1 + Math.round(between(0, 3)))];
+          for (const letter of typed) {
+            put(row.shown + letter);
+            if (!await pause(between(30, 70))) return;
+          }
+          if (!await pause(between(220, 420))) return;
+          for (let k = typed.length - 1; k >= 0; k--) {
+            put(right + typed.slice(0, k).join(''));
+            if (!await pause(between(45, 80))) return;
+          }
+          if (!await pause(between(90, 180))) return;
+          slip = i + Math.round(between(38, 75));
         }
-        await wait(between(220, 420));
-        if (skip.signal.aborted) return;
-        for (let k = typed.length - 1; k >= 0; k--) {
-          put(right + typed.slice(0, k).join(''));
-          await wait(between(45, 80));
-          if (skip.signal.aborted) return;
-        }
-        await wait(between(90, 180));
-        if (skip.signal.aborted) return;
-        slip = i + Math.round(between(38, 75));
+        put(row.shown + letters[i]);
+        if (!await pause(/[.,:;。，、।،]/.test(letters[i]) ? between(120, 240) : between(12, 42))) return;
       }
-      put(typedSoFar + letters[i]);
-      await wait(/[.,:;。，、।،]/.test(letters[i]) ? between(120, 240) : between(12, 42));
-      if (skip.signal.aborted) return;
     }
-    finish();
+    if (!await pause(5000)) return;
+    for (const { letters, written, put } of [...rows].reverse()) {
+      written.append(cursor);
+      for (let k = letters.length - 1; k >= 0; k--) {
+        put(letters.slice(0, k).join(''));
+        if (!await pause(between(14, 30))) return;
+      }
+    }
+    if (!await pause(2000)) return;
   }
-  skip.abort();
 }
