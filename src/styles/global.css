@@ -109,6 +109,11 @@ section[id] { scroll-margin-top: 0; }
 .row { display: grid; grid-template-columns: minmax(0, 1fr) var(--rail); }
 .body { padding: 14px 40px 18px 48px; }
 .body > * { max-width: 78ch; }
+/* Portfolio: il contenuto sta al centro della colonna, con i bordi allineati e il testo giustificato. */
+.flow:not(.tree) .body { padding-inline: 48px; }
+.flow:not(.tree) .body > :not(.stage) { max-width: 760px; margin-inline: auto; }
+.flow:not(.tree) .body :is(p, li) { text-align: justify; hyphens: auto; }
+@media (max-width: 700px) { .flow:not(.tree) .body { padding-inline: 16px; } }
 .body > ul > li + li { margin-top: 6px; }
 .body .when { display: none; }
 .t { padding-top: 34px; margin-bottom: 14px; color: var(--violet); }
