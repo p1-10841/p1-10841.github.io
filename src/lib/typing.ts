@@ -112,3 +112,82 @@ export async function type(lines: HTMLElement[], calm: MediaQueryList) {
     if (!await pause(2000)) return;
   }
 }
+
+// I titoli delle voci si scrivono ogni volta che entrano in vista, e finché restano in vista si cancellano e tornano. Il testo resta al suo posto, solo trasparente:
+// così la pagina non si muove, i collegamenti funzionano e chi ascolta la pagina sente il titolo intero.
+export function retype(titles: HTMLElement[], calm: MediaQueryList) {
+  if (calm.matches || typeof Intl.Segmenter !== 'function' || !('highlights' in CSS)) return;
+  const segmenter = new Intl.Segmenter(document.documentElement.lang, { granularity: 'grapheme' });
+  const hidden = new Highlight();
+  CSS.highlights.set('untyped', hidden);
+  const state = new Map(titles.map((title) => [title, { run: 0, done: false, ranges: [] as Range[] }]));
+
+  // Tutto il titolo diventa trasparente, un tratto per ogni nodo di testo.
+  function hide(title: HTMLElement) {
+    const item = state.get(title)!;
+    item.run++;
+    item.done = false;
+    item.ranges.forEach((range) => hidden.delete(range));
+    title.querySelector(':scope > .cursor')?.remove();
+    const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+    item.ranges = [];
+    while (walker.nextNode()) {
+      const range = new Range();
+      range.selectNodeContents(walker.currentNode);
+      item.ranges.push(range);
+      hidden.add(range);
+    }
+  }
+
+  // Ogni titolo va per conto suo: parte sfalsato, ha la sua velocità, aspetta il suo tempo, cancella e riscrive.
+  async function write(title: HTMLElement) {
+    const item = state.get(title)!;
+    item.done = true;
+    const run = ++item.run;
+    const speed = between(0.7, 1.5);
+    const cursor = document.createElement('span');
+    cursor.className = 'cursor at';
+    cursor.setAttribute('aria-hidden', 'true');
+    cursor.style.animationDelay = `-${Math.round(between(0, 1060))}ms`;
+    const pause = async (ms: number) => { await wait(ms); return item.run === run; };
+    // Un passo per ogni lettera: il suo tratto e dove comincia e finisce.
+    const letters = item.ranges.flatMap((range) => [...segmenter.segment(range.startContainer.textContent!)]
+      .map(({ segment, index }) => ({ range, from: index, to: index + segment.length })));
+    // La scrittura avanza o arretra nascondendo il resto del nodo; il cursore segue l'ultima lettera scritta.
+    function place({ range, from, to }: (typeof letters)[number], written: boolean) {
+      range.setStart(range.startContainer, written ? to : from);
+      const letter = new Range();
+      letter.setStart(range.startContainer, from);
+      letter.setEnd(range.startContainer, to);
+      const box = letter.getBoundingClientRect();
+      const frame = title.getBoundingClientRect();
+      if (!cursor.isConnected) title.append(cursor);
+      const rtl = getComputedStyle(title).direction === 'rtl';
+      const end = written !== rtl ? box.right : box.left;
+      cursor.style.left = `${end - (rtl ? cursor.offsetWidth : 0) - frame.left}px`;
+      cursor.style.top = `${box.top - frame.top}px`;
+    }
+    if (!await pause(between(0, 900))) return;
+    while (true) {
+      for (const letter of letters) {
+        place(letter, true);
+        if (!await pause(between(30, 80) * speed)) return;
+      }
+      if (!await pause(between(4000, 9000))) return;
+      for (let k = letters.length - 1; k >= 0; k--) {
+        place(letters[k], false);
+        if (!await pause(between(18, 40) * speed)) return;
+      }
+      if (!await pause(between(1200, 2800))) return;
+    }
+  }
+
+  const watch = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting, intersectionRatio } of entries) {
+      const title = target as HTMLElement;
+      if (!isIntersecting) hide(title);
+      else if (intersectionRatio >= 0.9 && !state.get(title)!.done) void write(title);
+    }
+  }, { rootMargin: '0px 0px -60px 0px', threshold: [0, 0.9] });
+  titles.forEach((title) => watch.observe(title));
+}

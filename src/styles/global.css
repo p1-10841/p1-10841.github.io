@@ -80,6 +80,7 @@ svg { display: block; shape-rendering: crispEdges; fill: currentColor; }
 .menu a[aria-current] { background: var(--fill); color: #fff; font-weight: 700; }
 .menu a[aria-current]:focus-visible { outline-color: var(--leaf); }
 .icon { flex: none; fill: currentColor; }
+.menu li .icon { display: none; }
 .nets { display: flex; margin: 0 0 14px -6px; }
 .nets a { display: grid; place-items: center; width: 36px; height: 40px; }
 .nets a:hover { background: var(--ink); color: var(--lilac); }
@@ -162,16 +163,20 @@ dt { color: var(--violet); font-weight: 700; }
 @media (max-width: 700px) { :is(#posts, #reads, #contacts) > .body { padding-inline: 16px; } }
 .reads br { display: none; }
 #contacts .contacts { row-gap: 16px; }
-/* Il titolo di una voce ha un fondo leggero, che sporge ai lati senza spostare il testo. */
+/* Il titolo di una voce è viola e comincia con «>», come un prompt. */
 .flow:not(.tree) .body :is(h3, dt), #posts h3, .reads a {
   display: block;
-  margin-block: -4px 8px;
-  padding-block: 4px;
-  background: var(--shade);
-  box-shadow: -10px 0 0 var(--shade), 10px 0 0 var(--shade);
+  margin-block-end: 8px;
+  color: var(--violet);
   font-weight: 700;
 }
+.flow:not(.tree) .body :is(h3, dt), #posts h3, .reads a { position: relative; padding-inline-start: 2ch; }
+/* Fuori dal flusso, così la prima lettera resta quella del titolo. */
+.flow:not(.tree) .body :is(h3, dt)::before, #posts h3::before, .reads a::before { content: ">" / ""; position: absolute; inset-inline-start: 0; }
 .flow:not(.tree) .body dt::first-letter { text-transform: uppercase; }
+/* In Metodo il segno d'inizio è già il numero. */
+.flow:not(.tree) .body .steps h3 { padding-inline-start: 0; }
+.flow:not(.tree) .body .steps h3::before { content: none; }
 
 /* Corsie: --x è la posizione della linea nella colonna. */
 .w { --k: var(--green); --x: var(--trunk); }
@@ -606,6 +611,9 @@ summary .quiet { font-weight: 400; }
 @keyframes rescue { from { visibility: hidden; } to { visibility: visible; } }
 .cursor { display: inline-block; width: 0.6em; height: 1.1em; margin-inline-start: 2px; vertical-align: -0.2em; background: var(--violet); animation: blink 1.06s step-end infinite; }
 @keyframes blink { 50% { opacity: 0; } }
+/* I titoli delle voci: ciò che non è ancora scritto è trasparente, il cursore sta sopra senza spostare nulla. */
+::highlight(untyped) { color: transparent; }
+.cursor.at { position: absolute; margin: 0; }
 
 /* Notizie: la linea sta al centro e si divide in un ramo per famiglia. */
 .flow.tree { --lanes: 160px; --trunk: 80px; padding-bottom: 40px; isolation: isolate; }
@@ -710,8 +718,15 @@ summary .quiet { font-weight: 400; }
   .area.on .branch { background: var(--paper); box-shadow: inset 0 4px 0 var(--fill); }
   .area:not(.on) > ul { display: none; }
   .area > ul { grid-area: 2 / 1 / auto / 4; border-top: 2px solid var(--edge); background: var(--paper); }
-  .menu ul { display: flex; overflow-x: auto; }
-  .menu li a { padding: 10px 14px; white-space: nowrap; }
+  /* Le voci si dividono tutta la riga. Se le scritte non ci stanno, page.ts le cambia in icone. */
+  .menu ul { display: flex; flex-wrap: wrap; }
+  .menu li { flex: 1 0 auto; }
+  .menu li a { padding: 10px 14px; white-space: nowrap; text-align: center; }
+  .menu ul.icons { flex-wrap: nowrap; }
+  .menu ul.icons li { flex: 1 1 0; min-width: 0; }
+  .menu ul.icons a { display: grid; place-items: center; height: 100%; padding: 10px 0; }
+  .menu ul.icons .icon { display: block; }
+  .menu ul.icons .icon + span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .menu a.branch[aria-current] { background: var(--paper); color: var(--violet); }
   /* Il disturbo di una voce non deve far comparire le barre di scorrimento. */
   .menu li { overflow: clip; }

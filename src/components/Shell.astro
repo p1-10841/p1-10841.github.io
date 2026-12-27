@@ -3,6 +3,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PixelText from './PixelText.astro';
 import Icon from './Icon.astro';
+import icons from '../data/icons.json';
 import Languages from './Languages.astro';
 import Keys from './Keys.astro';
 import Message from './Message.astro';
@@ -16,6 +17,9 @@ import portrait from '../assets/portrait.svg?raw';
 interface Props { code: Code; title: string; description: string; sub?: string }
 const { code, title, description, sub = '' } = Astro.props;
 const t = copy[code];
+// L'icona di una voce, per quando le scritte non stanno in una riga; senza disegno resta la scritta.
+const drawn = (name: string) => (name in icons ? (name as keyof typeof icons) : undefined);
+const sectionIcon = (id: string) => (id === 'contacts' ? 'mail' : drawn(id));
 // In italiano e nei dialetti il CV è quello italiano, nelle altre lingue quello inglese.
 const cv = `/CV-Mattia-Bruscia-${code === 'it' || languages[code].dialect ? 'IT' : 'EN'}.pdf`;
 const all = await published();
@@ -25,7 +29,7 @@ const sections = [
   ...(hasPosts ? [{ id: 'posts', label: t.posts }] : []),
   { id: 'reads', label: t.reads }, { id: 'contacts', label: t.contact },
 ];
-const news = topics.filter((topic) => topic.showEmpty || inTopic(all, topic).length).map(({ topic, topicName }) => ({ sub: `news/${topic}/`, name: topicName }));
+const news = topics.filter((topic) => topic.showEmpty || inTopic(all, topic).length).map(({ topic, topicName }) => ({ sub: `news/${topic}/`, name: topicName, icon: drawn(topic) }));
 const guides = 'guides/';
 const current = (page: string) => (page === sub ? 'page' : undefined);
 ---
@@ -43,11 +47,11 @@ const current = (page: string) => (page === sub ? 'page' : undefined);
     <nav class="menu pane" aria-label={t.change}>
       <div class:list={['area', { on: !sub }]}>
         <a class="branch" href={path(code)}>{t.portfolio} <span class="hint" aria-hidden="true">H</span></a>
-        <ul>{sections.map(({ id, label }) => <li><a href={`${path(code)}#${id}`} data-section={sub ? undefined : id}>{label}</a></li>)}</ul>
+        <ul>{sections.map(({ id, label }) => <li><a href={`${path(code)}#${id}`} title={label} data-section={sub ? undefined : id}>{sectionIcon(id) && <Icon name={sectionIcon(id)!} />}<span>{label}</span></a></li>)}</ul>
       </div>
       <div class:list={['area', { on: sub && sub !== guides }]}>
         <a class="branch" href={`${path(code)}${news[0]?.sub ?? guides}`}>{t.deep} <span class="hint" aria-hidden="true">L</span></a>
-        <ul>{news.map((page) => <li><a href={`${path(code)}${page.sub}`} aria-current={current(page.sub)}>{page.name}</a></li>)}</ul>
+        <ul>{news.map((page) => <li><a href={`${path(code)}${page.sub}`} title={page.name} aria-current={current(page.sub)}>{page.icon && <Icon name={page.icon} />}<span>{page.name}</span></a></li>)}</ul>
       </div>
       <div class:list={['area', { on: sub === guides }]}>
         <a class="branch guides" href={`${path(code)}${guides}`} aria-current={current(guides)}>{t.guides}</a>
