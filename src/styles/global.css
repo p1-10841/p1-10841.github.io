@@ -141,6 +141,38 @@ dt { color: var(--violet); font-weight: 700; }
 .certificate-copy { flex: 1 1 15rem; min-width: 0; }
 .certificate-badge { display: block; width: min(12rem, 100%); height: auto; flex: none; border: 1px solid var(--edge); }
 
+/* Ritmo del portfolio, fisso come in un terminale: un solo corpo di testo, e le stesse distanze fra
+   capitoli (.t), titolo e testo, voce e voce. */
+.flow:not(.tree) .t, #posts .t, #reads .t, #contacts .t { padding-top: 64px; margin-bottom: 40px; }
+.flow:not(.tree) #about .t { padding-top: 34px; }
+/* Il titolo solo nella sua riga: il resto della distanza lo danno i margini delle due righe. */
+.flow:not(.tree) .row .body > .t:last-child { margin-bottom: 8px; }
+.flow:not(.tree) .body p + p, #posts .body p + p { margin-top: 12px; }
+.flow:not(.tree) :is(.lg, h3), #posts h3 { font-size: inherit; line-height: inherit; }
+.flow:not(.tree) .lg { margin-bottom: 0; }
+.flow:not(.tree) .steps li { padding-bottom: 32px; }
+.flow:not(.tree) .steps li:last-child { padding-bottom: 0; }
+.flow:not(.tree) .steps { padding-bottom: 32px; }
+.flow:not(.tree) dl div { padding-bottom: 0; }
+.flow:not(.tree) dl div + div { margin-top: 32px; }
+.body > ul.reads > li + li, #posts .body + .body h3 { margin-top: 32px; }
+:is(#posts, #reads, #contacts) > .body { padding-inline: 48px; }
+:is(#posts, #reads, #contacts) > .body > * { max-width: 880px; margin-inline: auto; }
+:is(#posts, #reads, #contacts) :is(p, li) { text-align: justify; hyphens: auto; }
+@media (max-width: 700px) { :is(#posts, #reads, #contacts) > .body { padding-inline: 16px; } }
+.reads br { display: none; }
+#contacts .contacts { row-gap: 16px; }
+/* Il titolo di una voce ha un fondo leggero, che sporge ai lati senza spostare il testo. */
+.flow:not(.tree) .body :is(h3, dt), #posts h3, .reads a {
+  display: block;
+  margin-block: -4px 8px;
+  padding-block: 4px;
+  background: var(--shade);
+  box-shadow: -10px 0 0 var(--shade), 10px 0 0 var(--shade);
+  font-weight: 700;
+}
+.flow:not(.tree) .body dt::first-letter { text-transform: uppercase; }
+
 /* Corsie: --x è la posizione della linea nella colonna. */
 .w { --k: var(--green); --x: var(--trunk); }
 .r { --k: var(--violet); --x: 48px; }
