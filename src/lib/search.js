@@ -64,3 +64,8 @@ export function search(prepared, query) {
     return { entry, score };
   }).filter(Boolean).sort((a, b) => b.score - a.score).map(({ entry }) => entry);
 }
+
+/** Le voci di una delle fonti, categorie e date scelte; un gruppo senza scelte non filtra. */
+export const narrow = (entries, sources, kinds, days = []) => entries.filter((entry) =>
+  (!sources.length || sources.includes(entry.host)) && (!kinds.length || kinds.some((kind) => entry.kinds?.includes(kind)))
+  && (!days.length || days.includes(entry.day)));

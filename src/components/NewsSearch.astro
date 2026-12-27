@@ -1,13 +1,44 @@
 ---
 // La ricerca nelle notizie di una sezione. Senza JavaScript non compare: resta la pagina con tutte le voci.
-import type { Copy } from '../lib/languages';
+import { dayName, type Code, type Copy } from '../lib/languages';
+import { dayOf, facetsOf, type Post } from '../lib/posts';
 
-interface Props { slug: string; t: Copy; lang: string }
-const { slug, t, lang } = Astro.props;
+interface Props { slug: string; t: Copy; code: Code; lang: string; posts: Post[]; families: { key: string; label: string }[] }
+const { slug, t, code, lang, posts, families } = Astro.props;
+// Si offrono solo le date, le fonti e le categorie che le notizie hanno davvero.
+const days = [...new Set(posts.map(dayOf))].sort().reverse();
+const facets = posts.map((post) => facetsOf(post, families));
+const sources = [...new Set(facets.map(({ host }) => host).filter(Boolean))].sort();
+const present = new Set(facets.flatMap(({ kinds }) => kinds));
+const kinds = [...families.map(({ key, label }) => ({ key, label })), { key: 'release', label: t.newsRelease }]
+  .filter(({ key }) => present.has(key));
 ---
 <form class="search" role="search" data-index={`/posts/${slug}/index.json`} data-none={t.newsNone} data-failed={t.newsFailed} data-original={t.newsOriginal} data-details={t.newsDetails} data-release={t.newsRelease}>
-  <label for={`search-${slug}`}>{t.newsSearch} <span class="hint" dir="ltr" aria-hidden="true">/ · n N</span></label>
-  <input id={`search-${slug}`} type="search" autocomplete="off" spellcheck="false" maxlength="100" dir="auto" />
+  <label class="sr" for={`search-${slug}`}>{t.newsSearch}</label>
+  <div class="bar">
+  <div class="field">
+    <svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true"><path d="M2 0h3v1h-3zM1 1h1v1h-1zM5 1h1v1h-1zM0 2h1v3h-1zM6 2h1v3h-1zM1 5h1v1h-1zM5 5h1v1h-1zM2 6h3v1h-3zM6 6h1v1h-1zM7 7h1v1h-1zM8 8h1v1h-1z" /></svg>
+    <input id={`search-${slug}`} type="search" placeholder={`${t.newsSearch}…`} autocomplete="off" spellcheck="false" maxlength="100" dir="auto" />
+    <span class="hint" dir="ltr" aria-hidden="true">/ · n N</span>
+  </div>
+  <details class="filter">
+    <summary title={t.newsFilter.label} aria-label={t.newsFilter.label}><svg viewBox="0 0 9 9" width="18" height="18" aria-hidden="true"><path d="M0 0h9v1h-9zM1 1h7v1h-7zM2 2h5v1h-5zM3 3h3v3h-3zM3 6h2v1h-2zM3 7h1v1h-1z" /></svg></summary>
+    <div class="choices">
+      <fieldset>
+        <legend>{t.newsFilter.categories}</legend>
+        {kinds.map(({ key, label }) => <label><input type="checkbox" name="kind" value={key} /> {label}</label>)}
+      </fieldset>
+      <fieldset>
+        <legend>{t.newsFilter.date}</legend>
+        {days.map((day) => <label><input type="checkbox" name="day" value={day} /> {dayName(day, code)}</label>)}
+      </fieldset>
+      <fieldset>
+        <legend>{t.newsFilter.sources}</legend>
+        {sources.map((host) => <label dir="ltr"><input type="checkbox" name="source" value={host} /> {host}</label>)}
+      </fieldset>
+    </div>
+  </details>
+  </div>
   <p class="quiet" role="status"></p>
 </form>
 <ul class="news found" lang={lang} dir="ltr" hidden></ul>

@@ -78,3 +78,8 @@ export function primarySource(body = '', official) {
   }
   return first(body);
 }
+
+/** La categoria di una notizia: la sua famiglia, altrimenti quella della sua sezione, altrimenti la prima. */
+export const kindOf = (section, family, families) => (families.find(({ key }) => key === family)
+  ?? families.find(({ key }) => key === section?.slug)
+  ?? families[0]).key;

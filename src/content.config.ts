@@ -1,7 +1,7 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
-// Un file Markdown per voce. Con `url` la voce rimanda fuori (video, LinkedIn, articolo); senza, ha la sua pagina. `guide` va in Guide e tutorial.
+// Un file Markdown per voce. Con `url` la voce rimanda fuori (video, LinkedIn, articolo); senza, ha la sua pagina. `guide` va in Playbooks.
 const posts = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/posts' }),
   schema: z.object({

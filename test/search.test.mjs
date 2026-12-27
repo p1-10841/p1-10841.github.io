@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { prepare, search } from '../src/lib/search.js';
+import { narrow, prepare, search } from '../src/lib/search.js';
 
 const news = prepare([
   { title: 'Keycloak: aggiornamento urgente', summary: 'Chi ha un account può farsi passare per un altro.', text: 'CVE-2026-127227' },
@@ -52,4 +52,16 @@ test('la ricerca nelle notizie Magi trova anche il nome del produttore', () => {
   ]);
   assert.equal(search(items, 'Anthropic').length, 1);
   assert.equal(search(items, 'OpenAI')[0].title, 'Building agents');
+});
+
+test('il filtro tiene le fonti, le categorie e le date scelte; un gruppo senza scelte non filtra', () => {
+  const list = [{ title: 'a', host: 'github.com', kinds: ['falle', 'release'], day: '2026-12-24' }, { title: 'b', host: 'openai.com', kinds: ['chiavi'], day: '2026-12-25' }];
+  const kept = (sources, kinds) => narrow(list, sources, kinds).map(({ title }) => title).join('');
+  assert.equal(kept([], []), 'ab');
+  assert.equal(kept(['github.com'], []), 'a');
+  assert.equal(kept(['github.com', 'openai.com'], []), 'ab');
+  assert.equal(kept([], ['release', 'chiavi']), 'ab');
+  assert.equal(kept(['openai.com'], ['falle']), '');
+  assert.equal(narrow(list, [], [], ['2026-12-25'])[0].title, 'b');
+  assert.equal(narrow(list, ['github.com'], [], ['2026-12-25']).length, 0);
 });

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { citedSources, isRelease, releaseNumber } from '../src/lib/sources.mjs';
+import { citedSources, isRelease, releaseNumber, kindOf } from '../src/lib/sources.mjs';
 
 const post = (body, draft = false) => ({ body, data: { draft } });
 test('le fonti pubbliche si raggruppano per dominio e per organizzazione GitHub', () => {
@@ -70,4 +70,13 @@ test('il numero di un rilascio viene solo dal tag nell’indirizzo', () => {
     ['https://openai.com/index/a-story/', ''],
     [undefined, ''],
   ]) assert.equal(releaseNumber(url), number, String(url));
+});
+
+test('la categoria è la famiglia della notizia, altrimenti la sua sezione, altrimenti la prima', () => {
+  const families = [{ key: 'falle' }, { key: 'dati' }];
+  const members = [{ key: 'magi-openai' }, { key: 'magi-google' }];
+  assert.equal(kindOf({ slug: 'magi-openai' }, undefined, members), 'magi-openai');
+  assert.equal(kindOf({ slug: 'magi-google' }, undefined, members), 'magi-google');
+  assert.equal(kindOf({ slug: 'cyber-news' }, 'dati', families), 'dati');
+  assert.equal(kindOf({ slug: 'cyber-news' }, undefined, families), 'falle');
 });

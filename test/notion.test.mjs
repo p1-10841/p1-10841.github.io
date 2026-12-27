@@ -353,9 +353,9 @@ test('lo script scrive i post e ferma quelli privati senza dirne il testo', asyn
   assert.match(stdout, /page p9 names a private term/);
   assert.equal(await readFile(join(folder, 'cve-2026-1.md'), 'utf8'), [
     '---\ntitle: "Uno: \\"prova\\""\nsummary: "Testo."\ndate: 2026-12-16\nlang: it\nfamily: falle\n---\n', '<h2>Cosa cambia</h2>', '<p>Testo.</p>',
-    '<img src="/notion/cyber-news-cve-2026-1-1.png" alt="Fonte: BC">',
-    '<img src="/notion/cyber-news-cve-2026-1-2.png" alt="Figura [1] &amp; &quot;C:\\.ssh&quot;">',
-    '<img src="/notion/cyber-news-cve-2026-1-3.png" alt="Figura [2]">', '',
+    '<img src="/notion/cyber-news-cve-2026-1-1.png" alt="Fonte: BC" loading="lazy">',
+    '<img src="/notion/cyber-news-cve-2026-1-2.png" alt="Figura [1] &amp; &quot;C:\\.ssh&quot;" loading="lazy">',
+    '<img src="/notion/cyber-news-cve-2026-1-3.png" alt="Figura [2]" loading="lazy">', '',
   ].join('\n'));
   await access(join(cwd, 'public/notion/cyber-news-cve-2026-1-1.png'));
   assert.deepEqual((await readdir(join(cwd, 'public/notion'))).sort(), [

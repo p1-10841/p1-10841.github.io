@@ -11,7 +11,7 @@ interface Page {
   step?: (by: number) => void;
 }
 interface Command { title: string; text?: string; run: () => void }
-const editable = 'input, textarea, select, [contenteditable]';
+const editable = 'input:not([type="checkbox"]), textarea, select, [contenteditable]';
 
 export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'instant' }), step }: Page) {
   const badge = document.querySelector<HTMLElement>('.mode');
@@ -26,7 +26,7 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
 
   function show() {
     if (!badge) return;
-    const mode = !on ? 'OFF' : line!.open ? 'COMMAND' : document.activeElement?.matches(editable) && !help!.open ? 'INSERT' : 'NORMAL';
+    const mode = !on ? 'OFF' : line!.open ? 'COMMAND' : document.activeElement?.matches(editable) ? 'INSERT' : 'NORMAL';
     badge.dataset.mode = mode;
     badge.querySelector('b')!.textContent = mode;
     badge.querySelector('i')!.textContent = pending;
@@ -53,7 +53,7 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
   };
   /** Le notizie in vista: i risultati della ricerca, oppure le schede e i giorni. */
   const result = (by: number) => {
-    const all = [...document.querySelectorAll<HTMLElement>('.found a:not(.news-detail), .card a:not(.news-detail):not(details:not([open]) *), .day summary')]
+    const all = [...document.querySelectorAll<HTMLElement>('.found a, .card a:not(details:not([open]) *), .day > details > summary')].filter((link) => !link.closest('.news-body'))
       .filter((el) => el.getClientRects().length);
     const now = all.indexOf(document.activeElement as HTMLElement);
     const next = all[now < 0 ? (by > 0 ? by - 1 : all.length + by) : Math.max(0, Math.min(all.length - 1, now + by))];
@@ -90,11 +90,11 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
   function known(): Command[] {
     const theme = (value: string) => () => { if (document.documentElement.dataset.theme !== value) click('.theme'); };
     return [
-      ...[...document.querySelectorAll<HTMLAnchorElement>('.menu li a')].map((link) => ({ title: link.textContent!, run: () => link.click() })),
+      ...[...document.querySelectorAll<HTMLAnchorElement>('.menu li a, .menu .guides')].map((link) => ({ title: link.textContent!, run: () => link.click() })),
       { title: 'set background=dark', text: 'theme colorscheme', run: theme('dark') },
       { title: 'set background=light', text: 'theme colorscheme', run: theme('light') },
       { title: 'lang', text: 'l language', run: () => click('.pick') },
-      // Scorciatoie con una parola: il primo ramo dell'indice è la pagina principale, il secondo gli approfondimenti.
+      // Scorciatoie con una parola: il primo ramo dell'indice è la pagina principale, il secondo le newsletter.
       ...([['home', 0], ['news', 1]] as const).map(([title, at]) => ({ title, run: () => document.querySelectorAll<HTMLAnchorElement>('.menu .branch')[at].click() })),
       ...[['cyber', 'cybersecurity'], ['magi', 'magi-system']].flatMap(([title, page]) => {
         const link = document.querySelector<HTMLAnchorElement>(`.menu li a[href$="/news/${page}/"]`);

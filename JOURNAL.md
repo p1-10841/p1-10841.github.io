@@ -43,3 +43,16 @@ Quando il pesce palla attraversa la linea di una notizia parte un impulso fino a
 Pulsanti, barre del menu e altri comandi hanno piccoli glitch di natura diversa, a intervalli irregolari.
 
 Nella riga di comando ci sono anche `:home`, `:news`, `:cyber`, `:magi`, `:theme` e `:lang` (o `:l`).
+
+Sotto ogni notizia una freccia apre nella carta il testo completo del database, al posto del link «Scheda»; il titolo porta alla fonte.
+
+Il menu ha tre rami: Portfolio, Newsletters e Playbooks (prima «Guide e tutorial»). L’etichetta «News» non c’è più.
+
+La descrizione delle newsletter si scrive da sola, come il testo di «Chi sono».
+In Magi System i loghi dei tre fornitori stanno nella descrizione, davanti al nome; la riga sotto la data non c’è più.
+
+La ricerca nelle notizie è una barra sola, con una lente a pixel e il suggerimento al suo interno.
+Al posto della freccia, una linguetta viola nell’angolo della carta apre la notizia.
+
+Aprendo una notizia, la carta si allarga fino all’altro lato della linea.
+La ricerca ha un tasto filtro: si scelgono categorie, date e fonti da vedere, anche senza scrivere parole.

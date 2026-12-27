@@ -1,22 +1,26 @@
-import { prepare, search } from './search.js';
+import { narrow, prepare, search } from './search.js';
 
-interface Entry { url: string; sourceUrl?: string; title: string; summary?: string; text: string; day: string; provider?: { name: string; image: string }; release?: string }
+interface Entry { url: string; sourceUrl?: string; title: string; summary?: string; text: string; day: string; provider?: { name: string; image: string }; release?: string; html?: string; host?: string; kinds?: string[] }
 const most = 30;
 
 for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
-  const input = form.querySelector('input')!;
+  const input = form.querySelector<HTMLInputElement>('input[type="search"]')!;
+  const boxes = [...form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
   const status = form.querySelector('[role="status"]')!;
   const list = form.nextElementSibling as HTMLUListElement;
   // Mentre si cerca, i risultati prendono il posto dei giorni.
   const rest = [...form.closest('.flow')!.querySelectorAll('.top ~ *')];
-  let index: Promise<ReturnType<typeof prepare>> | undefined;
+  let index: Promise<{ entries: Entry[]; prepared: ReturnType<typeof prepare> }> | undefined;
   const load = () => index ??= fetch(form.dataset.index!)
     .then((response) => { if (!response.ok) throw new Error(String(response.status)); return response.json(); })
-    .then((entries: Entry[]) => prepare(entries))
+    .then((entries: Entry[]) => ({ entries, prepared: prepare(entries) }))
     .catch((error) => { index = undefined; throw error; });
+  const chosen = (name: string) => boxes.filter((box) => box.name === name && box.checked).map((box) => box.value);
+  const wanted = () => JSON.stringify([input.value.trim(), chosen('source'), chosen('kind'), chosen('day')]);
 
-  const item = ({ url, sourceUrl, title, summary, day, provider, release }: Entry) => {
+  const item = ({ url, sourceUrl, title, summary, day, provider, release, html }: Entry) => {
     const li = document.createElement('li');
+    li.className = 'card'; // la stessa cornice delle notizie sulla linea, con la linguetta nell'angolo
     const heading = document.createElement('h3');
     const link = document.createElement('a');
     const text = document.createElement('p');
@@ -61,35 +65,47 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
     link.append(heading, text, time);
     li.append(link);
     if (sourceUrl) {
-      const detail = document.createElement('a');
-      detail.href = url;
-      detail.className = 'news-detail quiet';
-      detail.textContent = form.dataset.details!;
-      li.append(detail);
+      // La stessa linguetta delle carte; il testo è quello che la pagina della notizia mostra già.
+      const more = document.createElement('details');
+      more.className = 'news-more';
+      const toggle = document.createElement('summary');
+      toggle.title = form.dataset.details!;
+      toggle.setAttribute('aria-label', form.dataset.details!);
+      const body = document.createElement('div');
+      body.className = 'news-body';
+      body.innerHTML = html ?? '';
+      more.append(toggle, body);
+      li.append(more);
     }
     return li;
   };
 
   async function run() {
-    const query = input.value.trim();
+    const asked = wanted();
+    const [query, sources, kinds, days] = JSON.parse(asked) as [string, string[], string[], string[]];
     let found: Entry[] = [];
     let message = '';
-    if (query) {
+    let replace = false;
+    // Basta un filtro, anche senza parole: si vedono tutte le notizie che lo passano.
+    if (query || sources.length || kinds.length || days.length) {
       try {
-        found = search(await load(), query) as Entry[];
+        const { entries, prepared } = await load();
+        found = narrow(query ? search(prepared, query) as Entry[] : entries, sources, kinds, days) as Entry[];
+        replace = found.length > 0 || sources.length + kinds.length + days.length > 0;
         message = found.length ? (found.length > most ? `${most} / ${found.length}` : String(found.length)) : form.dataset.none!;
       } catch {
         message = form.dataset.failed!;
       }
-      if (query !== input.value.trim()) return; // nel frattempo si è scritto altro
+      if (asked !== wanted()) return; // nel frattempo si è chiesto altro
     }
     list.replaceChildren(...found.slice(0, most).map(item));
     list.hidden = !found.length;
-    for (const part of rest) part.toggleAttribute('hidden', found.length > 0);
+    for (const part of rest) part.toggleAttribute('hidden', replace);
     status.textContent = message;
   }
   input.addEventListener('focus', () => { load().catch(() => {}); }, { once: true });
   input.addEventListener('input', run);
+  for (const box of boxes) box.addEventListener('change', run);
   form.addEventListener('submit', (event) => { event.preventDefault(); run(); });
-  if (input.value) run(); // il browser può riproporre la ricerca di prima
+  addEventListener('pageshow', run, { once: true }); // il browser può riproporre i filtri di prima
 }
