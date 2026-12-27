@@ -109,6 +109,11 @@ section[id] { scroll-margin-top: 0; }
 .row { display: grid; grid-template-columns: minmax(0, 1fr) var(--rail); }
 .body { padding: 14px 40px 18px 48px; }
 .body > * { max-width: 78ch; }
+/* Portfolio: il contenuto sta al centro della colonna, con i bordi allineati e il testo giustificato. */
+.flow:not(.tree) .body { padding-inline: 48px; }
+.flow:not(.tree) .body > :not(.stage) { max-width: 880px; margin-inline: auto; }
+.flow:not(.tree) .body :is(p, li) { text-align: justify; hyphens: auto; }
+@media (max-width: 700px) { .flow:not(.tree) .body { padding-inline: 16px; } }
 .body > ul > li + li { margin-top: 6px; }
 .body .when { display: none; }
 .t { padding-top: 34px; margin-bottom: 14px; color: var(--violet); }
@@ -236,7 +241,7 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
 @media (min-width: 1101px) { html.keyson .hint { display: inline; } }
 
 /* Disegni: d inchiostro, a viola, l lilla, w chiaro, y raggiera, g verde. */
-.scena { display: block; width: 100%; max-width: 840px; height: auto; margin: 22px auto 14px; }
+.scena { display: block; width: 100%; max-width: 880px; height: auto; margin: 22px auto 14px; }
 .scena .d, .io .d { fill: var(--ink); }
 .scena .a { fill: var(--violet); }
 .scena .l { fill: var(--lilac); }
@@ -377,7 +382,7 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
 .prompt input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; }
 
 /* Esclamazioni del pesce, nei dialetti. */
-.stage { position: relative; max-width: 840px; margin-inline: auto; }
+.stage { position: relative; max-width: 880px; margin-inline: auto; }
 .shout {
   position: absolute;
   z-index: 3;
