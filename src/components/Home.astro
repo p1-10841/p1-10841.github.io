@@ -59,7 +59,6 @@ const track = rail([
       <Row cell={track.next()}>
         <Title id="method" text={t.method} />
         <ol class="steps">{method.map(([step, text]) => <li><h3>{t[step]}</h3><p>{t[text]}</p></li>)}</ol>
-        <p>{t.clients}</p>
       </Row>
     </section>
 
@@ -92,7 +91,10 @@ const track = rail([
     </section>
 
     <section id="work" aria-labelledby="work-title">
-      <Row cell={track.next()}><Title id="work" text={t.work} /></Row>
+      <Row cell={track.next()}>
+        <Title id="work" text={t.work} />
+        <p>{t.clients}</p>
+      </Row>
       {site.work.map((job) => (
         <Row cell={track.next()} when={`${month(job.from)} – ${job.to ? month(job.to) : t.now}`}>
           <h3>{say(job.role)}, <bdi>{say(job.company)}</bdi></h3>
