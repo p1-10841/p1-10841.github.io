@@ -56,3 +56,7 @@ Al posto della freccia, una linguetta viola nell’angolo della carta apre la no
 
 Aprendo una notizia, la carta si allarga fino all’altro lato della linea.
 La ricerca ha un tasto filtro: si scelgono categorie, date e fonti da vedere, anche senza scrivere parole.
+
+## 2026-12-27 — Menu a tre rami, notizie che si aprono, filtri nella ricerca
+
+Il menu passa a tre rami: Portfolio, Newsletters e Playbooks (prima «Guide e tutorial»; l'indirizzo `/guides/` resta). Ogni notizia ha una linguetta viola che apre il testo intero nella carta, mentre il titolo resta il collegamento alla fonte: per questo il testo entra anche in `index.json`. La ricerca ha una barra sola e un filtro per categoria, data e fonte; un filtro senza risultati mostra solo il messaggio. In Magi System i loghi stanno davanti al nome del fornitore e l'icona OpenAI è nuova. Un filtro mostra al massimo 30 notizie. Unito con la PR 32.
