@@ -236,7 +236,7 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
 @media (min-width: 1101px) { html.keyson .hint { display: inline; } }
 
 /* Disegni: d inchiostro, a viola, l lilla, w chiaro, y raggiera, g verde. */
-.scena { width: 100%; max-width: 560px; height: auto; margin: 22px 0 14px; }
+.scena { display: block; width: 100%; max-width: 840px; height: auto; margin: 22px auto 14px; }
 .scena .d, .io .d { fill: var(--ink); }
 .scena .a { fill: var(--violet); }
 .scena .l { fill: var(--lilac); }
@@ -377,7 +377,7 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
 .prompt input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; }
 
 /* Esclamazioni del pesce, nei dialetti. */
-.stage { position: relative; max-width: 560px; }
+.stage { position: relative; max-width: 840px; margin-inline: auto; }
 .shout {
   position: absolute;
   z-index: 3;
