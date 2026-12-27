@@ -4,7 +4,7 @@ import { Glitch, scatter } from './glitch';
 import { keys } from './keys';
 import './controls';
 import { Portrait } from './portrait';
-import { type as write } from './typing';
+import { retype, type as write } from './typing';
 
 const menu = document.querySelector<HTMLElement>('.menu')!;
 const index = [...menu.querySelectorAll<HTMLAnchorElement>('li a, .guides')];
@@ -24,11 +24,17 @@ function reveal(link: HTMLAnchorElement) {
   else if (bottom > end) menu.scrollTop += Math.ceil(bottom - end);
 }
 
-function show(link: HTMLAnchorElement) {
-  const strip = link.closest<HTMLElement>('.area > ul');
-  if (wide.matches) reveal(link);
-  else strip?.scrollTo({ left: link.offsetLeft - strip.offsetLeft - 60 });
+// Sul telefono le voci stanno in una riga: quando le scritte vanno a capo, restano le icone.
+function fit() {
+  for (const strip of menu.querySelectorAll<HTMLElement>('.area > ul')) {
+    strip.classList.remove('icons');
+    const rows = new Set([...strip.children].map((item) => (item as HTMLElement).offsetTop));
+    strip.classList.toggle('icons', !wide.matches && rows.size > 1);
+  }
 }
+fit();
+addEventListener('resize', fit);
+document.fonts.ready.then(fit);
 
 function mark(now: number) {
   const link = links[now];
@@ -38,7 +44,7 @@ function mark(now: number) {
     if (i === now) link.setAttribute('aria-current', 'true');
     else link.removeAttribute('aria-current');
   });
-  show(link);
+  if (wide.matches) reveal(link);
 }
 
 const diver = document.querySelector<HTMLElement>('.diver');
@@ -58,6 +64,7 @@ const glitch = new Glitch(calm);
 scatter('.menu a, .nets a, .keys button, .keys a, .det summary, .news-more > summary', calm);
 new Glitch(calm).always(document.querySelector<HTMLElement>('.id .ink')!);
 write([...document.querySelectorAll<HTMLElement>('.typed')], calm);
+retype([...document.querySelectorAll<HTMLElement>('.flow:not(.tree) .body :is(h3, dt), #posts h3, .reads a')], calm);
 document.querySelectorAll<HTMLImageElement>('.newsletter-cover img').forEach((image) => new Glitch(calm).flicker(image));
 
 // Le fermate: ogni voce con un nodo, i titoli e gli elementi che riempiono i tratti lunghi.
@@ -269,7 +276,7 @@ document.querySelectorAll<HTMLButtonElement>('.kb button').forEach((button) => {
 const initialHash = location.hash === '#posts' && !document.querySelector('section#posts') ? '#reads' : location.hash;
 const start = links.findIndex((link) => link.hash === initialHash);
 if (start > 0) { chosen = true; mark(start); }
-else if (!links.length) show(menu.querySelector<HTMLAnchorElement>('[aria-current]')!);
+else if (!links.length && wide.matches) reveal(menu.querySelector<HTMLAnchorElement>('[aria-current]')!);
 measure();
 const scroller = () => (wide.matches ? pane : document.documentElement);
 keys({ box: scroller, scroll: (by) => scrollPage(by, scroller()), step: move });

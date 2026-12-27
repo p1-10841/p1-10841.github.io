@@ -34,7 +34,8 @@ const track = rail([
   null, // Papers
   ...site.papers.map(() => 'r' as const),
   null, // Study
-  'w',
+  'w', // magistrale
+  'w', // triennale
 ]);
 ---
 <Shell title={`Mattia Bruscia, ${site.role}`} description={t.lead} code={code}>
@@ -112,9 +113,14 @@ const track = rail([
 
     <section id="study" aria-labelledby="study-title">
       <Row cell={track.next()}><Title id="study" text={t.study} /></Row>
-      <Row cell={track.next()} when={t.since.replace('{y}', '2014')}>
-        <h3>{t.studyTitle}, {t.pisa}</h3>
-        <p>{t.studyText}</p>
+      <Row cell={track.next()} when={t.since.replace('{y}', '2021')}>
+        <h3>{t.master}</h3>
+        <p>{t.studyTitle}, {t.pisa}</p>
+        <p>{t.masterText}</p>
+      </Row>
+      <Row cell={track.next()} when="2014 – 2021">
+        <h3>{t.bachelor}</h3>
+        <p>{t.studyTitle}, {t.pisa}</p>
       </Row>
     </section>
 
