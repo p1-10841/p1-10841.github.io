@@ -94,7 +94,7 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
       { title: 'set background=dark', text: 'theme colorscheme', run: theme('dark') },
       { title: 'set background=light', text: 'theme colorscheme', run: theme('light') },
       { title: 'lang', text: 'l language', run: () => click('.pick') },
-      // Scorciatoie con una parola: il primo ramo dell'indice è la pagina principale, il secondo gli approfondimenti.
+      // Scorciatoie con una parola: il primo ramo dell'indice è la pagina principale, il secondo le newsletter.
       ...([['home', 0], ['news', 1]] as const).map(([title, at]) => ({ title, run: () => document.querySelectorAll<HTMLAnchorElement>('.menu .branch')[at].click() })),
       ...[['cyber', 'cybersecurity'], ['magi', 'magi-system']].flatMap(([title, page]) => {
         const link = document.querySelector<HTMLAnchorElement>(`.menu li a[href$="/news/${page}/"]`);

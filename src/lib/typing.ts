@@ -1,4 +1,4 @@
-// Il testo di About si scrive da solo, come in un terminale: qualche errore, la cancellazione, la correzione.
+// I testi con la classe `typed` si scrivono da soli, come in un terminale: qualche errore, la cancellazione, la correzione.
 const KEYS: Record<string, string> = {
   a: 'sq', b: 'vn', c: 'xv', d: 'sf', e: 'wr', f: 'dg', g: 'fh', h: 'gj', i: 'uo', j: 'hk', k: 'jl', l: 'kò', m: 'n',
   n: 'bm', o: 'ip', p: 'o', q: 'wa', r: 'et', s: 'ad', t: 'ry', u: 'yi', v: 'cb', w: 'qe', x: 'zc', y: 'tu', z: 'xs',
