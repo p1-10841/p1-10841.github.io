@@ -54,7 +54,7 @@ Un file Markdown in `src/content/posts/`; i campi sono in `src/content.config.ts
 
 ## Notizie da Notion
 
-Ogni ora `site.yml` lancia `scripts/notion.mjs`, che scarica tutte le voci tranne quelle con la casella «Non pubblicare» e ne fa post in `src/content/posts/<sezione>/`, fuori da git. Mettere la spunta toglie la notizia al giro dopo. Nessuno approva le notizie prima che escano: il filtro è l'unico controllo.
+A intervalli regolari `site.yml` lancia `scripts/notion.mjs`, che scarica tutte le voci tranne quelle con la casella «Non pubblicare» e ne fa post in `src/content/posts/<sezione>/`, fuori da git. Mettere la spunta toglie la notizia al giro dopo. Nessuno approva le notizie prima che escano: il filtro è l'unico controllo.
 
 - **La pagina di un tema con notizie** è `/<lingua>/news/<topic>/`, senza il prefisso per l'inglese. Ogni notizia ha il suo indirizzo in `/posts/<sezione>/<id>/`. La ricerca legge `/posts/<sezione>/index.json`, scaricato al bisogno.
 - **Link delle notizie**: titolo e riassunto portano alla fonte ufficiale; la linguetta nell’angolo apre il testo intero nella carta, anche nei risultati della ricerca. `sourceUrl` deriva dal campo Fonte ufficiale quando presente, altrimenti dal primo bollettino o fonte pubblica nel corpo filtrato. Lo stesso vale per tutte le newsletter e i risultati di ricerca.
