@@ -6,26 +6,64 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '23 * * * *'
+    # Riconciliazione completa oraria; gli altri undici giri sono controlli leggeri.
+    - cron: '3 * * * *'
+    - cron: '8-58/5 * * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# Produzione serializzata dall'importazione al deploy; i controlli PR restano separati.
+concurrency:
+  group: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && 'site-production' || format('site-ci-{0}', github.run_id) }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
     steps:
       - uses: actions/checkout@v7
-      - run: node --test
-      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          # Anche un job schedulato rimasto in coda importa l'ultimo main, non un commit obsoleto.
+          ref: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && 'refs/heads/main' || github.sha }}
+      - id: revision
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - id: sync
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: node scripts/notion-sync.mjs check
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          SITE_SHA: ${{ steps.revision.outputs.sha }}
+          FORCE_SYNC: ${{ github.event_name != 'schedule' || github.event.schedule == '3 * * * *' }}
+      - if: steps.sync.outputs.changed != 'false'
+        run: node --test
+      - if: steps.sync.outputs.changed == 'true'
         run: node scripts/notion.mjs
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
-      - uses: withastro/action@v6
+      - if: github.event_name == 'pull_request'
+        run: printf '%064d\n' 0 > public/notion-sync-sha256.txt
+      - if: steps.sync.outputs.changed != 'false'
+        uses: withastro/action@v6
+      - if: github.event_name == 'pull_request' || steps.sync.outputs.changed == 'true'
+        run: cmp public/notion-sync-sha256.txt dist/notion-sync-sha256.txt
+      - if: steps.sync.outputs.changed == 'true'
+        run: node scripts/notion-sync.mjs verify
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          SITE_SHA: ${{ steps.revision.outputs.sha }}
+      - if: steps.sync.outputs.changed == 'true'
+        env:
+          SITE_SHA: ${{ steps.revision.outputs.sha }}
+        run: |
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$SITE_SHA"
 
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.build.outputs.changed == 'true'
     needs: build
     runs-on: ubuntu-latest
     permissions:
