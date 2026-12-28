@@ -12,7 +12,12 @@ export interface Topic {
   slug: string; title: string; topic: string; topicName: string; image: string;
   lang: string; showEmpty?: boolean; slugs: string[]; providers: Provider[]; families?: Family[];
 }
-export const sections: Section[] = configured;
+// Le guide importate non sono newsletter: non alterano i temi, la ricerca
+// delle notizie, le famiglie o il menu delle newsletter.
+export const sections: Section[] = configured.filter((section) => !('kind' in section && section.kind === 'guide'));
+const playbooks = configured.find((section) => 'guideLabels' in section);
+export const playbookLabels: Record<string, string> = playbooks?.guideLabels ?? {};
+export const playbookByline = playbooks?.byline;
 export const topics: Topic[] = [...new Set(sections.map(({ topic }) => topic))].map((topic) => {
   const members = sections.filter((section) => section.topic === topic);
   const first = members[0];

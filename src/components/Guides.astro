@@ -1,6 +1,8 @@
 ---
 // Playbooks: i post con `kind: guide`.
+import { render } from 'astro:content';
 import Shell from './Shell.astro';
+import PlaybookMeta from './PlaybookMeta.astro';
 import Title from './Title.astro';
 import { copy, type Code } from '../lib/languages';
 import { published } from '../lib/posts';
@@ -15,12 +17,29 @@ const guides = (await published()).filter(({ data }) => data.kind === 'guide');
     <Title id="guides" text={t.guides} />
     {!guides.length && <p>{t.guidesEmpty}</p>}
     <ul class="news">
-      {guides.map(({ id, data }) => (
-        <li lang={data.lang} dir="auto">
-          <h3><a href={data.url ?? `/posts/${id}/`}>{data.title}</a></h3>
-          {data.summary && <p>{data.summary}</p>}
-        </li>
-      ))}
+      {guides.map(async (guide) => {
+        const { id, data } = guide;
+        // I vecchi guide/post e link manuali conservano la loro usabilità.
+        if (!data.sourceUrl || !data.author || !data.publisher) return (
+          <li lang={data.lang} dir="auto">
+            <h3><a href={data.url ?? `/posts/${id}/`}>{data.title}</a></h3>
+            {data.summary && <p>{data.summary}</p>}
+          </li>
+        );
+        const { Content } = await render(guide);
+        return (
+          <li class="card playbook-card" lang={data.lang} dir="auto">
+            <h3><a href={data.sourceUrl} title={t.newsOriginal}>{data.title}<span class="news-external" aria-hidden="true"> ↗</span></a></h3>
+            <PlaybookMeta post={guide} />
+            <p>{data.summary}</p>
+            <details class="playbook-more">
+              <summary>{t.newsDetails}<span aria-hidden="true">▾</span></summary>
+              <div class="news-body"><Content /></div>
+              <a class="quiet" href={`/posts/${id}/`} aria-label={`${t.newsDetails}: ${data.title}`}>{t.newsDetails} ↗</a>
+            </details>
+          </li>
+        );
+      })}
     </ul>
   </section>
 </Shell>

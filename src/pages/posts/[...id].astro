@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProviderBadge from '../../components/ProviderBadge.astro';
+import PlaybookMeta from '../../components/PlaybookMeta.astro';
 import { copy, path, type Code } from '../../lib/languages';
 import { published, sectionOf } from '../../lib/posts';
 
@@ -12,18 +13,19 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 const section = sectionOf(post);
+const playbook = post.data.kind === 'guide' && post.data.sourceUrl && post.data.author && post.data.publisher;
 const back = section
   ? { href: `${path(section.lang as Code)}news/${section.topic}/`, label: section.title }
   : post.data.kind === 'guide'
-    ? { href: '/guides/', label: copy.en.guides }
+    ? { href: `${path(playbook && post.data.lang in copy ? post.data.lang as Code : 'en')}guides/`, label: copy.en.guides }
     : { href: '/#posts', label: 'Mattia Bruscia' };
 ---
 <BaseLayout title={`${post.data.title}, Mattia Bruscia`} description={post.data.summary ?? post.data.title}>
-  <main class="post" lang={post.data.lang}>
+  <main class:list={['post', { playbook }]} lang={post.data.lang}>
     <a href={back.href}>← {back.label}</a>
     {section?.provider && <div class="post-provider"><ProviderBadge provider={section.provider} /></div>}
-    <h1>{post.data.title}</h1>
-    <p class="quiet"><time datetime={post.data.date.toISOString().slice(0, 10)}>{post.data.date.toISOString().slice(0, 10)}</time></p>
+    <h1>{playbook ? <a href={post.data.sourceUrl}>{post.data.title} <span class="news-external" aria-hidden="true">↗</span></a> : post.data.title}</h1>
+    {playbook ? <PlaybookMeta post={post} /> : <p class="quiet"><time datetime={post.data.date.toISOString().slice(0, 10)}>{post.data.date.toISOString().slice(0, 10)}</time></p>}
     <div class="text"><Content /></div>
     {section && <p class="quiet">{section.byline}</p>}
   </main>

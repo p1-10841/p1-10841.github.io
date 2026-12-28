@@ -3,7 +3,7 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { primarySource } from '../src/lib/sources.mjs';
-import { escapeHtml, familyOf, firstSentences, publicText, renderBody, slug } from './notion-text.mjs';
+import { containsPrivateText, escapeHtml, familyOf, firstSentences, publicText, renderBody, slug } from './notion-text.mjs';
 
 const token = process.env.NOTION_TOKEN;
 if (!token) throw new Error('NOTION_TOKEN is missing');
@@ -26,6 +26,9 @@ async function notion(path, body, tries = 4) {
   return response.json();
 }
 
+const playbookReady = (page, section) => page.properties?.[section.properties.publish]?.checkbox === true
+  && section.publishStates.includes(page.properties?.[section.properties.status]?.status?.name);
+
 async function chosen(section) {
   const pages = [];
   // Dalla versione 2026-12-01 Notion restituisce solo il titolo, se non si chiedono le altre colonne.
@@ -33,7 +36,10 @@ async function chosen(section) {
   let start_cursor;
   do {
     const page = await notion(`/data_sources/${section.dataSource}/query?${columns}`, {
-      filter: { property: section.properties.stop, checkbox: { equals: false } },
+      filter: section.kind === 'guide' ? { and: [
+        { property: section.properties.publish, checkbox: { equals: true } },
+        { or: section.publishStates.map((status) => ({ property: section.properties.status, status: { equals: status } })) },
+      ] } : { property: section.properties.stop, checkbox: { equals: false } },
       page_size: 100,
       ...(start_cursor && { start_cursor }),
     });
@@ -41,7 +47,7 @@ async function chosen(section) {
     start_cursor = page.has_more ? page.next_cursor : null;
   } while (start_cursor);
   // Il filtro lo applica Notion; qui si controlla che ogni voce sia davvero senza spunta.
-  if (pages.some((page) => page.properties[section.properties.stop]?.checkbox !== false)) {
+  if (section.kind !== 'guide' && pages.some((page) => page.properties[section.properties.stop]?.checkbox !== false)) {
     throw new Error('an entry is not confirmed as public');
   }
   return pages;
@@ -59,6 +65,17 @@ async function saveImage(url, name) {
 }
 
 const text = (property) => (property?.title ?? property?.rich_text ?? []).map((part) => part.plain_text).join('').trim();
+const guideSource = (address, publisher, author, allowed) => {
+  // Il formato letterale non ammette credenziali, query, frammenti, porte,
+  // sottodomini o redirect via slash/percent-encoding.
+  if (!/^https:\/\/[a-z0-9.-]+\/p\/[a-z0-9][a-z0-9-]*$/.test(address ?? '')) return false;
+  let url;
+  try { url = new URL(address); } catch { return false; }
+  return allowed.some((source) => url.hostname === source.host
+    && publisher === source.publisher && source.authors.includes(author));
+};
+const validDay = (date) => /^\d{4}-\d{2}-\d{2}$/.test(date ?? '')
+  && !Number.isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
 const { sections } = JSON.parse(await readFile('src/data/notion.json', 'utf8'));
 await rm('public/notion', { recursive: true, force: true });
 
@@ -67,8 +84,9 @@ for (const section of sections) {
   await rm(folder, { recursive: true, force: true });
   await mkdir(folder, { recursive: true });
   const names = new Set();
+  const originalSources = new Set();
   // Il registro pubblico riporta l'ID della pagina e un motivo fisso, senza testo della voce.
-  const hold = (page, why) => console.log(`::warning::${section.slug}: page ${slug(page.id)} ${why}, not published`);
+  const hold = (page, why) => console.log(`::warning::${section.slug}: page ${section.kind === 'guide' ? createHash('sha256').update(page.id).digest('hex').slice(0, 24) : slug(page.id)} ${why}, not published`);
 
   // Solo durante l'attivazione di una nuova raccolta, un database ancora non
   // connesso non deve bloccare il resto del sito. Nessuna voce viene pubblicata.
@@ -81,12 +99,16 @@ for (const section of sections) {
   }
   for (const page of pages) {
     const { properties } = section;
+    const guide = section.kind === 'guide';
+    // Validare ogni singola riga prima di scaricarne il corpo, anche se
+    // il filtro Notion ha restituito una voce senza approvazione.
+    if (guide && !playbookReady(page, section)) { hold(page, 'not explicitly approved and ready'); continue; }
     const title = text(page.properties[properties.title]);
     const date = (page.properties[properties.date]?.date?.start ?? page.properties[properties.dateFallback]?.created_time)?.slice(0, 10);
     const officialSource = properties.source && page.properties[properties.source]?.url;
     const id = text(page.properties[properties.id]);
     // ID stabile anche se il titolo/URL canonico cambia, senza esporre l'ID Notion.
-    const name = section.provider ? createHash('sha256').update(page.id).digest('hex').slice(0, 24) : slug(id) || slug(page.id);
+    const name = section.provider || guide ? createHash('sha256').update(page.id).digest('hex').slice(0, 24) : slug(id) || slug(page.id);
     if (section.provider) {
       let url;
       try { url = new URL(officialSource); } catch { /* manca la fonte */ }
@@ -98,10 +120,20 @@ for (const section of sections) {
       }
     }
     const summary = text(page.properties[properties.summary]).replace(/\s+/g, ' ');
+    const author = guide ? text(page.properties[properties.author]) : '';
+    const publisher = guide ? page.properties[properties.publisher]?.select?.name : '';
+    const themes = (page.properties[properties.themes]?.multi_select ?? []).map((theme) => theme.name);
+    if (guide && (!summary || !validDay(date) || !guideSource(officialSource, publisher, author, section.sourcePublishers)
+      || !themes.length || themes.some((theme) => !Object.hasOwn(section.guideLabels, theme)) || originalSources.has(officialSource))) {
+      hold(page, 'lacks complete public Playbook metadata or a valid unique source');
+      continue;
+    }
     if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date) || names.has(name)) {
       hold(page, 'lacks a title, a date or its own ID');
       continue;
     }
+
+    if (guide && [title, summary].some((value) => containsPrivateText(value, section.hold))) { hold(page, 'names a private term'); continue; }
 
     const source = await notion(`/pages/${page.id}/markdown?markdown_version=v2`);
     if (source.truncated) { hold(page, 'arrived incomplete'); continue; }
@@ -116,15 +148,16 @@ for (const section of sections) {
     }
     const post = renderBody(blocks, copied);
     if (!post) { hold(page, 'has no public section'); continue; }
-    const sourceHref = section.provider ? escapeHtml(new URL(officialSource).href) : '';
+    const sourceHref = section.provider || guide ? escapeHtml(new URL(officialSource).href) : '';
     const sourceLink = sourceHref && !post.includes(`href="${sourceHref}"`)
-      ? `\n<p><a href="${sourceHref}">Fonte ufficiale · ${escapeHtml(section.provider.name)}</a></p>`
+      ? `\n<p><a href="${sourceHref}">${guide ? 'Fonte originale' : 'Fonte ufficiale'} · ${escapeHtml(guide ? author + ' · ' + publisher : section.provider.name)}</a></p>`
       : '';
     names.add(name);
+    if (guide) originalSources.add(officialSource);
     const brief = summary || firstSentences(blocks);
     const primary = primarySource(post + sourceLink, officialSource);
-    const family = familyOf((page.properties[properties.themes]?.multi_select ?? []).map((theme) => theme.name), section.families);
-    const front = `---\ntitle: ${JSON.stringify(title)}\n${brief && `summary: ${JSON.stringify(brief)}\n`}${primary ? `sourceUrl: ${JSON.stringify(primary)}\n` : ''}date: ${date}\nlang: ${section.lang}\n${family ? `family: ${family}\n` : ''}---\n`;
+    const family = familyOf(themes, section.families);
+    const front = `---\ntitle: ${JSON.stringify(title)}\n${brief && `summary: ${JSON.stringify(brief)}\n`}${primary ? `sourceUrl: ${JSON.stringify(primary)}\n` : ''}date: ${date}\nlang: ${section.lang}\n${guide ? `kind: guide\nauthor: ${JSON.stringify(author)}\npublisher: ${JSON.stringify(publisher)}\ntags: ${JSON.stringify(themes)}\n` : ''}${family ? `family: ${family}\n` : ''}---\n`;
     await writeFile(`${folder}/${name}.md`, `${front}\n${post}${sourceLink}\n`);
   }
   console.log(`${section.slug}: ${names.size} published`);

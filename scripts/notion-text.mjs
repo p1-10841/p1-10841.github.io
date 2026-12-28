@@ -202,12 +202,14 @@ export function firstSentences(blocks, most = 240) {
   return kept.length <= most ? kept : `${kept.slice(0, most).replace(/[\s,;:]+\S*$/, '')}…`;
 }
 
-export function publicText(markdown, title, { keep, drop, hold }, id = '', summary = '') {
-  const privateText = (text) => {
-    const forms = [decodeHtml(text), textFromHtml(text)]
-      .flatMap((value) => [value, decodePercent(value)]).map(withoutTracking);
-    return hold.some((term) => forms.some((value) => word(value, term)));
-  };
+export function containsPrivateText(text, hold) {
+  const forms = [decodeHtml(text), textFromHtml(text)]
+    .flatMap((value) => [value, decodePercent(value)]).map(withoutTracking);
+  return hold.some((term) => forms.some((value) => word(value, term)));
+}
+
+export function publicText(markdown, title, { keep, drop, hold, publicRoot }, id = '', summary = '') {
+  const privateText = (text) => containsPrivateText(text, hold);
   const stopped = (held) => ({ body: '', images: [], held });
   const heldPrivate = () => stopped('names a private term');
   if (privateText(title) || privateText(summary) || privateText(id) || privateText(slug(id))) return heldPrivate();
@@ -217,6 +219,10 @@ export function publicText(markdown, title, { keep, drop, hold }, id = '', summa
   let open = false;
   let parent = false;
   let closed = Infinity;
+  let inRoot = false;
+  let rootSeen = false;
+  let sourceSection = false;
+  let substantive = false;
   try {
     for (const { raw, code } of blocks(markdown.replace(/\r\n?/g, '\n').replace(/\0/g, ''))) {
       if (!raw) continue;
@@ -228,13 +234,28 @@ export function publicText(markdown, title, { keep, drop, hold }, id = '', summa
         if (atx && /(?:^|[ \t])#+$/.test(label)) throw unknown;
         const headingText = textFromHtml(label);
         const listed = keep.some((name) => comparable(name) === comparable(headingText));
-        if (level <= closed) closed = Infinity;
-        open = level < closed && (listed || (level > 2 && parent && /^\d{4}-\d{2}-\d{2}\b/.test(headingText)));
-        if (level < 3) parent = open;
-        if (!open) closed = Math.min(closed, level);
+        if (publicRoot) {
+          // Il testo di un Playbook ha una sola radice pubblica H1. Una
+          // rubrica omonima fuori dalla radice non può riaprire la selezione.
+          if (level === 1) {
+            inRoot = comparable(publicRoot) === comparable(headingText);
+            if (inRoot && rootSeen) throw unknown;
+            rootSeen ||= inRoot;
+            open = inRoot;
+            sourceSection = false;
+          } else {
+            open = inRoot && level === 2 && listed;
+            sourceSection = comparable(headingText) === 'fonti e documentazione';
+          }
+        } else {
+          if (level <= closed) closed = Infinity;
+          open = level < closed && (listed || (level > 2 && parent && /^\d{4}-\d{2}-\d{2}\b/.test(headingText)));
+          if (level < 3) parent = open;
+          if (!open) closed = Math.min(closed, level);
+        }
         if (open) {
           if (privateText(raw)) return heldPrivate();
-          const element = level < 3 ? 'h2' : 'h3';
+          const element = level < (publicRoot ? 2 : 3) ? 'h2' : 'h3';
           const html = inlineHtml(label);
           if (privateText(html)) return heldPrivate();
           out.push({ level, html: `<${element}>${html}</${element}>` });
@@ -249,7 +270,9 @@ export function publicText(markdown, title, { keep, drop, hold }, id = '', summa
       const signed = copy && (url.searchParams.has('X-Amz-Signature') || url.searchParams.has('signature'));
       const candidate = signed ? raw.slice(0, picture.range[0]) + raw.slice(picture.range[1]) : raw;
       if (privateText(candidate)) return heldPrivate();
-      if (picture && !copy) throw unknown;
+      // Le guide iniziali usano diagrammi testuali originali e icone del
+      // sito; niente immagini scaricate dall'articolo di un altro autore.
+      if (picture && (publicRoot || !copy)) throw unknown;
       if (picture) {
         const caption = inlineHtml(picture.alt);
         if (privateText(caption)) return heldPrivate();
@@ -259,8 +282,18 @@ export function publicText(markdown, title, { keep, drop, hold }, id = '', summa
         if (code === undefined && (raw === '---' || new RegExp(`^<p${color}[ \\t]*/>$`).test(raw))) continue;
         const html = code === undefined ? prose(raw) : `<pre><code>${escapeHtml(code)}</code></pre>`;
         if (privateText(html)) return heldPrivate();
+        // Le guide riportano solo il permalink originale, verificato a monte.
+        if (publicRoot && [...html.matchAll(/<a href="([^"]*)">/g)].some((match) => match[1] !== escapeHtml(id))) throw unknown;
         const visible = textFromHtml(html);
-        if (visible && (code !== undefined || comparable(visible) !== comparable(title))) out.push({ html });
+        if (visible && (code !== undefined || comparable(visible) !== comparable(title))) {
+          out.push({ html });
+          // Una bibliografia e un insieme di titoli non sono un playbook.
+          // I soli link, anche in una rubrica operativa, non sono prosa.
+          if (publicRoot && !sourceSection) {
+            const proseOnly = textFromHtml(html.replace(/<a\b[^>]*>[\s\S]*?<\/a>/g, '')).replace(/https?:\/\/\S+/gi, '');
+            substantive ||= /[\p{L}\p{N}]/u.test(proseOnly);
+          }
+        }
       }
     }
   } catch (error) {
@@ -268,5 +301,7 @@ export function publicText(markdown, title, { keep, drop, hold }, id = '', summa
     throw error;
   }
   const body = renderBody(out);
-  return body ? { body, images, blocks: out, held: null } : stopped('has no public section');
+  if (!body) return stopped('has no public section');
+  if (publicRoot && !substantive) return stopped('has no operational content');
+  return { body, images, blocks: out, held: null };
 }

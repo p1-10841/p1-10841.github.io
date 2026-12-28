@@ -253,6 +253,87 @@
         "google-gemini",
         "googleapis"
       ]
+    },
+    {
+      "slug": "playbooks",
+      "title": "Playbooks",
+      "topic": "playbooks",
+      "topicName": "Playbooks",
+      "image": "book",
+      "kind": "guide",
+      "byline": "Rielaborazione operativa indipendente.",
+      "lang": "it",
+      "dataSource": "4449f0fa-2cee-812e-93a4-000bf7110d3e",
+      "properties": {
+        "publish": "Pubblica",
+        "status": "Stato",
+        "title": "Titolo",
+        "date": "Data originale",
+        "summary": "Riassunto",
+        "source": "URL originale",
+        "author": "Autori",
+        "publisher": "Fonte",
+        "themes": "Temi"
+      },
+      "publishStates": [
+        "Pronto",
+        "Pubblicato"
+      ],
+      "sourcePublishers": [
+        {
+          "host": "addyo.substack.com",
+          "publisher": "Elevate",
+          "authors": [
+            "Addy Osmani"
+          ]
+        }
+      ],
+      "guideLabels": {
+        "agenti": "agent",
+        "orchestrazione": "magi",
+        "verifica e test": "patch",
+        "qualità del codice": "bug",
+        "harness e strumenti": "tool",
+        "specifiche": "book",
+        "autonomia e permessi": "key",
+        "workflow": "terminal",
+        "manutenzione": "calendar",
+        "leadership": "brain"
+      },
+      "publicRoot": "Playbook operativo",
+      "keep": [
+        "Obiettivo",
+        "Flusso operativo",
+        "Procedura",
+        "Verifica",
+        "Limiti e rischi",
+        "Esempio",
+        "Fonti e documentazione"
+      ],
+      "drop": [
+        "Bollettino o risposta originale",
+        "Esito:"
+      ],
+      "hold": [
+        "Brus",
+        "Bruscia",
+        "Mattia",
+        "bruscia95",
+        "mattiabestiaccia",
+        "p1-10841",
+        "chatgpt.com",
+        "chat.openai.com",
+        "claude.ai/chat",
+        "claude.ai/share",
+        "claude.ai/project",
+        "gemini.google.com/share",
+        "gemini.google.com/app",
+        "gemini.google.com/u",
+        "g.co/gemini/share",
+        "notion.so",
+        "app.notion.com",
+        "notion.site"
+      ]
     }
   ]
 }

@@ -67,6 +67,12 @@ Un file Markdown in `src/content/posts/`; i campi sono in `src/content.config.ts
 - **La chiave** `NOTION_TOKEN` sta nei segreti di Actions, è di sola lettura e arriva solo ai passi di controllo dei metadati e importazione Notion.
 - GitHub spegne le corse a orario dopo 60 giorni senza attività nel repository: si riaccendono dalla scheda Actions.
 
+## Playbooks da Notion
+
+Playbooks usa la stessa importazione, ma una politica di pubblicazione diversa: la casella «Pubblica» deve essere esplicitamente vera e lo stato deve essere «Pronto» o «Pubblicato». Una proposta, anche se la casella è assente, non genera alcuna pagina. La fonte originale deve essere il permalink HTTPS di un articolo del produttore approvato (per ora Elevate di Addy Osmani), con titolo, autore, data, riassunto ed etichette; non si genera una URL dalla bozza. Sono importati come guide, non come nuove newsletter. Gli ID sono hash stabili della pagina, non l'UUID di Notion.
+
+Solo H1 «Playbook operativo» e le rubriche H2 previste in `notion.json` sono pubbliche. Un nuovo H1 conclude la sezione; eventuali note private o proposte editoriali fuori da questa radice vengono ignorate. Per le guide sono ammesse soltanto le immagini originali del sito e diagrammi testuali in blocchi di codice, non copie o collegamenti alle illustrazioni degli autori. Il solo link ammesso nel corpo filtrato è il permalink originale verificato. Il titolo delle schede porta alla fonte originale; il pulsante «Scheda» apre il testo operativo indipendente del sito. La data indicata è quella dell'articolo originale. Il workflow esistente importando Playbooks richiede la connessione Notion «Sito Brus» in sola lettura al nuovo database; non si modifica il token.
+
 ## Timeline a rami delle notizie
 
 Nelle pagine dei temi la linea sta al centro, con un ramo per famiglia (`News.astro`, `NewsTree.astro`, `src/lib/tree.ts`).
