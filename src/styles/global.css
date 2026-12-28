@@ -799,3 +799,16 @@ summary .quiet { font-weight: 400; }
   .shout, .cursor, .js .typed:not(.on) { animation: none; }
   .c0 { opacity: 1; }
 }
+
+/* Playbooks: titolo alla fonte originale, attribuzione e scheda indipendente. */
+.playbook-card { max-width: 100%; }
+.playbook-card h3, .playbook-card p { overflow-wrap: anywhere; }
+.playbook-attribution { font-size: 0.875em; }
+.playbook-labels { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; list-style: none; padding: 0; margin: 8px 0; }
+.playbook-labels li { display: flex; align-items: center; gap: 5px; font-size: 0.8em; }
+.playbook-labels .emblem { width: 20px; height: 20px; flex: 0 0 20px; }
+.playbook-more { margin-top: 12px; }
+.playbook-more[open] > summary span { transform: rotate(180deg); }
+.playbook-more > summary { color: var(--violet); }
+.playbook-card .news-body pre { max-width: 100%; white-space: pre; overflow-x: auto; background: var(--shade); border: 1px solid var(--edge); }
+@media (max-width: 700px) { .playbook-card { padding: 12px; } }

@@ -1,0 +1,13 @@
+---
+import ThemeImage from './ThemeImage.astro';
+import { dayOf, playbookByline, playbookLabels, type Post } from '../lib/posts';
+interface Props { post: Post }
+const { post } = Astro.props;
+const { data } = post;
+const tags = [...new Set(data.tags ?? [])].filter((tag) => Object.hasOwn(playbookLabels, tag));
+---
+<p class="quiet playbook-attribution">{data.author} · {data.publisher} · <time datetime={dayOf(post)}>{dayOf(post)}</time></p>
+{playbookByline && <p class="quiet playbook-attribution">{playbookByline}</p>}
+{tags.length > 0 && <ul class="playbook-labels">
+  {tags.map((tag) => <li><ThemeImage name={playbookLabels[tag]} /><span>{tag}</span></li>)}
+</ul>}

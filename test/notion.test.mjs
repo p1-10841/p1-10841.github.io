@@ -290,6 +290,13 @@ const texts = {
 };
 const fake = `
 const page = (id, title, name, summary = '') => ({ id, properties: { 'Non pubblicare': { checkbox: process.env.STOPPED === id }, Titolo: { title: [{ plain_text: title }] }, 'Data notizia': { date: { start: '2026-12-16' } }, 'ID notizia': { rich_text: [{ plain_text: name }] }, Riassunto: { rich_text: summary ? [{ plain_text: summary }] : [] } } });
+const assertFilter = (filter) => {
+  const expected = { and: [{ property: 'Pubblica', checkbox: { equals: true } }, { or: [
+    { property: 'Stato', status: { equals: 'Pronto' } },
+    { property: 'Stato', status: { equals: 'Pubblicato' } },
+  ] }] };
+  if (JSON.stringify(filter) !== JSON.stringify(expected)) throw new Error('filtro Playbooks sbagliato');
+};
 const imageHost = ${JSON.stringify(imageHost)};
 const texts = ${JSON.stringify(texts)};
 globalThis.fetch = async (url, options = {}) => {
@@ -306,6 +313,49 @@ globalThis.fetch = async (url, options = {}) => {
     const asked = [...searchParams.getAll('filter_properties'), ...(searchParams.has('filter_properties') ? [] : ['Titolo'])];
     const only = (page) => ({ ...page, properties: Object.fromEntries(Object.entries(page.properties).filter(([name]) => asked.includes(name))) });
     const body = JSON.parse(options.body);
+    if (pathname.includes('4449f0fa-2cee-812e')) {
+      assertFilter(body.filter);
+      if (process.env.PENDING === 'playbooks') return new Response('', { status: 404 });
+      // Il fake restituisce anche righe che l'API dovrebbe scartare:
+      // l'importatore deve controllarle di nuovo, senza leggerne il corpo.
+      const candidate = (id, patch = {}) => ({ id, properties: {
+        Pubblica: { checkbox: true }, Stato: { status: { name: 'Pronto' } },
+        Titolo: { title: [{ plain_text: 'Playbook ' + id }] }, 'Data originale': { date: { start: '2026-12-27' } },
+        'URL originale': { url: 'https://addyo.substack.com/p/' + id }, Autori: { rich_text: [{ plain_text: 'Addy Osmani' }] },
+        Fonte: { select: { name: 'Elevate' } }, Temi: { multi_select: [{ name: 'verifica e test' }, { name: 'agenti' }] },
+        Riassunto: { rich_text: [{ plain_text: 'Riassunto indipendente.' }] }, ...patch,
+      }});
+      const invalid = [
+        candidate('pbfalse', { Pubblica: { checkbox: false } }),
+        candidate('pbabsent', { Pubblica: undefined }),
+        candidate('pbstring', { Pubblica: { checkbox: 'true' } }),
+        candidate('pbproposed', { Stato: { status: { name: 'Da valutare' } } }),
+        candidate('pbapproved', { Stato: { status: { name: 'Approvato' } } }),
+        candidate('pbmissingstatus', { Stato: undefined }),
+        candidate('pbwrongtype', { Stato: { select: { name: 'Pronto' } } }),
+        candidate('pbnoauthor', { Autori: { rich_text: [] } }),
+        candidate('pbwrongauthor', { Autori: { rich_text: [{ plain_text: 'Altro' }] } }),
+        candidate('pbdate', { 'Data originale': { date: { start: '2026-02-31' } } }),
+        candidate('pbmissingdate', { 'Data originale': undefined }),
+        candidate('pbmissingtitle', { Titolo: { title: [] } }),
+        candidate('pbmissingsummary', { Riassunto: { rich_text: [] } }),
+        candidate('pbprivatesummary', { Riassunto: { rich_text: [{ plain_text: 'Riservato per Brus.' }] } }),
+        candidate('pbwrongpublisher', { Fonte: { select: { name: 'Altro' } } }),
+        candidate('pbwrongtag', { Temi: { multi_select: [{ name: 'Riservato' }] } }),
+        candidate('pbnotag', { Temi: { multi_select: [] } }),
+        ...['http://addyo.substack.com/p/x', 'https://addyo.substack.com.evil.example/p/x', 'https://sub.addyo.substack.com/p/x',
+          'https://addyo.substack.com/p/x?secret=private', 'https://addyo.substack.com/p/x#y', 'https://addyo.substack.com/archive',
+          'https://app.notion.com/p/private', 'https://user@addyo.substack.com/p/x', 'https://addyo.substack.com:443/p/x',
+          'https://addyo.substack.com/p/%78', 'https://addyo.substack.com/p/../x'].map((url, i) => candidate('pburl' + i, { 'URL originale': { url } })),
+      ].map((page) => ({ ...page, properties: Object.fromEntries(Object.entries(page.properties).filter(([, value]) => value !== undefined)) }));
+      return Response.json({ results: [
+        candidate('pbready'), candidate('pbpublished', { Stato: { status: { name: 'Pubblicato' } } }),
+        candidate('pbduplicate', { 'URL originale': { url: 'https://addyo.substack.com/p/pbready' } }),
+        ...invalid,
+        candidate('pbprivateroot'), candidate('pbnoheading'), candidate('pbunknownlink'),
+        candidate('pbcopiedimage'),
+      ].map(only), has_more: false });
+    }
     if (body.filter.property !== 'Non pubblicare' || body.filter.checkbox.equals !== false) throw new Error('filtro sbagliato');
     if (!pathname.includes('43a9f0fa-2cee-8153-97ea-000bd939095b')) {
       const company = pathname.includes('4429f0fa-2cee-8178') ? 'anthropic' : pathname.includes('4429f0fa-2cee-8162') ? 'openai' : 'google';
@@ -332,6 +382,24 @@ globalThis.fetch = async (url, options = {}) => {
       : { results: [only(page('p1', 'Uno: "prova"', 'CVE-2026-1'))], has_more: true, next_cursor: 'c' });
   }
   const id = url.match(/pages\\/(\\w+)\\//)[1];
+  if (id.startsWith('pb')) {
+    if (!['pbready', 'pbpublished', 'pbprivateroot', 'pbnoheading', 'pbunknownlink', 'pbcopiedimage'].includes(id)) throw new Error('letta bozza non autorizzata ' + id);
+    const canonical = 'https://addyo.substack.com/p/' + id;
+    const bodies = {
+      pbprivateroot: '# Playbook operativo\\n## Obiettivo\\nContesto privato per Brus.',
+      pbnoheading: '# Motivo della proposta\\n## Obiettivo\\nNon pubblico.',
+      pbunknownlink: '# Playbook operativo\\n## Obiettivo\\n[Non ammesso](https://unknown.example/x)',
+      pbcopiedimage: '# Playbook operativo\\n## Obiettivo\\n![Illustrazione](https://files.notion-static.com/a.png)',
+    };
+    return Response.json({ markdown: bodies[id] ?? [
+      '# Motivazione privata', 'Non divulgare il progetto segreto di Brus.', '## Obiettivo', 'Riservato prima.',
+      '# Playbook operativo', '## Obiettivo', 'Metodo originale e indipendente.',
+      '## Procedura', 'Apri un ambiente di prova.', '\\x60\\x60\\x60text\\nPiano → Test\\n<iframe src="x">\\n\\x60\\x60\\x60',
+      '## Note interne', 'Riservato dentro.', '### Obiettivo', 'Non divulgare il sottotitolo.',
+      '## Fonti e documentazione', '[Fonte originale](' + canonical + ')',
+      '# Decisioni private', '## Procedura', 'Riservato dopo.',
+    ].join('\\n\\n'), truncated: false });
+  }
   return Response.json({ markdown: texts[id] ?? '# Cosa cambia\\nPubblico.\\n## Implicazioni pratiche\\nDettagli.\\n## Note interne\\nNon pubblicare il contesto.\\n## Fonti e documentazione\\nFonti.', truncated: false });
 };`;
 
@@ -451,4 +519,43 @@ test('la famiglia di una notizia viene dai suoi temi', () => {
   assert.equal(familyOf(['docker'], section.families), 'falle');
   assert.equal(familyOf([], section.families), 'falle');
   assert.equal(familyOf(['docker']), undefined);
+});
+
+const guide = JSON.parse(await readFile('src/data/notion.json', 'utf8')).sections.find(({ kind }) => kind === 'guide');
+test('Playbooks pubblica una sola radice H1 e solo rubriche H2 ammesse', () => {
+  const root = '# Playbook operativo\n## Obiettivo\nTesto pubblico.\n## Note interne\nSegreto.\n## Procedura\nAncora pubblico.';
+  const source = '# Privato\n## Obiettivo\nFuori.\n' + root + '\n# Privato\n## Obiettivo\nFuori.';
+  const result = publicText(source, 'T', guide, 'https://addyo.substack.com/p/x');
+  assert.equal(result.held, null);
+  assert.equal(result.body, '<h2>Playbook operativo</h2>\n<h3>Obiettivo</h3>\n<p>Testo pubblico.</p>\n<h3>Procedura</h3>\n<p>Ancora pubblico.</p>');
+  assert.match(publicText(root + '\n# Playbook operativo\nTesto.', 'T', guide).held, /format/);
+  assert.match(publicText('## Obiettivo\nTesto.', 'T', guide).held, /no public/);
+});
+
+test('Playbooks richiede approvazione positiva e stato pronto/pubblicato, metadati e fonte originale', async () => {
+  const { cwd, run } = await site();
+  const { stdout } = await run();
+  const folder = join(cwd, 'src/content/posts/playbooks');
+  const files = await readdir(folder);
+  assert.equal(files.length, 2);
+  assert.match(stdout, /playbooks: 2 published/);
+  for (const file of files) {
+    assert.match(file, /^[a-f0-9]{24}\.md$/);
+    const content = await readFile(join(folder, file), 'utf8');
+    assert.match(content, /^kind: guide$/m);
+    assert.match(content, /^title: "Playbook pb(ready|published)"$/m);
+    assert.match(content, /^author: "Addy Osmani"$/m);
+    assert.match(content, /^publisher: "Elevate"$/m);
+    assert.match(content, /^tags: \["verifica e test","agenti"\]$/m);
+    assert.match(content, /^sourceUrl: "https:\/\/addyo\.substack\.com\/p\/pb(ready|published)"$/m);
+    assert.match(content, /^date: 2026-12-27$/m);
+    assert.match(content, /^summary: "Riassunto indipendente\."$/m);
+    assert.match(content, /<h2>Playbook operativo<\/h2>/);
+    assert.match(content, /Metodo originale e indipendente/);
+    assert.match(content, /<pre><code>Piano → Test&#10;&lt;iframe src=&quot;x&quot;&gt;<\/code><\/pre>/);
+    assert.match(content, /<a href="https:\/\/addyo\.substack\.com\/p\/pb(ready|published)">Fonte originale<\/a>/);
+    assert.doesNotMatch(content, /Riservato|Non divulgare|Brus|<iframe|unknown\.example|<img/);
+  }
+  assert.doesNotMatch(stdout, /Riservato|Non divulgare|unknown\.example|Riassunto indipendente/);
+  await assert.rejects(run({ PENDING: 'playbooks' }), /Notion answered 404/);
 });
