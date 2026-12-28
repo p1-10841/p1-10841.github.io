@@ -353,7 +353,7 @@ globalThis.fetch = async (url, options = {}) => {
         candidate('pbduplicate', { 'URL originale': { url: 'https://addyo.substack.com/p/pbready' } }),
         ...invalid,
         candidate('pbprivateroot'), candidate('pbnoheading'), candidate('pbunknownlink'),
-        candidate('pbcopiedimage'),
+        candidate('pbcopiedimage'), candidate('pbsourceonly'),
       ].map(only), has_more: false });
     }
     if (body.filter.property !== 'Non pubblicare' || body.filter.checkbox.equals !== false) throw new Error('filtro sbagliato');
@@ -383,12 +383,13 @@ globalThis.fetch = async (url, options = {}) => {
   }
   const id = url.match(/pages\\/(\\w+)\\//)[1];
   if (id.startsWith('pb')) {
-    if (!['pbready', 'pbpublished', 'pbprivateroot', 'pbnoheading', 'pbunknownlink', 'pbcopiedimage'].includes(id)) throw new Error('letta bozza non autorizzata ' + id);
+    if (!['pbready', 'pbpublished', 'pbprivateroot', 'pbnoheading', 'pbunknownlink', 'pbcopiedimage', 'pbsourceonly'].includes(id)) throw new Error('letta bozza non autorizzata ' + id);
     const canonical = 'https://addyo.substack.com/p/' + id;
     const bodies = {
       pbprivateroot: '# Playbook operativo\\n## Obiettivo\\nContesto privato per Brus.',
       pbnoheading: '# Motivo della proposta\\n## Obiettivo\\nNon pubblico.',
       pbunknownlink: '# Playbook operativo\\n## Obiettivo\\n[Non ammesso](https://unknown.example/x)',
+      pbsourceonly: '# Playbook operativo\\n## Fonti e documentazione\\nLettura di riferimento: [Fonte originale](https://addyo.substack.com/p/pbsourceonly)',
       pbcopiedimage: '# Playbook operativo\\n## Obiettivo\\n![Illustrazione](https://files.notion-static.com/a.png)',
     };
     return Response.json({ markdown: bodies[id] ?? [
@@ -530,6 +531,20 @@ test('Playbooks pubblica una sola radice H1 e solo rubriche H2 ammesse', () => {
   assert.equal(result.body, '<h2>Playbook operativo</h2>\n<h3>Obiettivo</h3>\n<p>Testo pubblico.</p>\n<h3>Procedura</h3>\n<p>Ancora pubblico.</p>');
   assert.match(publicText(root + '\n# Playbook operativo\nTesto.', 'T', guide).held, /format/);
   assert.match(publicText('## Obiettivo\nTesto.', 'T', guide).held, /no public/);
+});
+
+test('Playbooks non pubblica una scheda senza contenuto operativo', () => {
+  const id = 'https://addyo.substack.com/p/x';
+  const root = '# Playbook operativo\n';
+  for (const body of [
+    '', '## Obiettivo\n## Procedura',
+    '## Fonti e documentazione\nLettura originale: [Fonte](' + id + ')',
+    '## Obiettivo\n[Fonte](' + id + ')',
+    '## Procedura\n' + id,
+  ]) {
+    assert.match(publicText(root + body, 'T', guide, id).held, /no (public section|operational content)/);
+  }
+  assert.equal(publicText(root + '## Procedura\nVerifica il risultato.', 'T', guide, id).held, null);
 });
 
 test('Playbooks richiede approvazione positiva e stato pronto/pubblicato, metadati e fonte originale', async () => {

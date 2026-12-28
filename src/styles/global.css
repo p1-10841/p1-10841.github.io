@@ -810,5 +810,5 @@ summary .quiet { font-weight: 400; }
 .playbook-more { margin-top: 12px; }
 .playbook-more[open] > summary span { transform: rotate(180deg); }
 .playbook-more > summary { color: var(--violet); }
-.playbook-card .news-body pre { max-width: 100%; white-space: pre; overflow-x: auto; background: var(--shade); border: 1px solid var(--edge); }
+.playbook-card .news-body pre, .post.playbook .text pre { box-sizing: border-box; min-width: 0; max-width: 100%; white-space: pre; overflow-wrap: normal; overflow-x: auto; background: var(--shade); border: 1px solid var(--edge); }
 @media (max-width: 700px) { .playbook-card { padding: 12px; } }

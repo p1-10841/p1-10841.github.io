@@ -21,7 +21,7 @@ const back = section
     : { href: '/#posts', label: 'Mattia Bruscia' };
 ---
 <BaseLayout title={`${post.data.title}, Mattia Bruscia`} description={post.data.summary ?? post.data.title}>
-  <main class="post" lang={post.data.lang}>
+  <main class:list={['post', { playbook }]} lang={post.data.lang}>
     <a href={back.href}>← {back.label}</a>
     {section?.provider && <div class="post-provider"><ProviderBadge provider={section.provider} /></div>}
     <h1>{playbook ? <a href={post.data.sourceUrl}>{post.data.title} <span class="news-external" aria-hidden="true">↗</span></a> : post.data.title}</h1>

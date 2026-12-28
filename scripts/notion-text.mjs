@@ -221,6 +221,8 @@ export function publicText(markdown, title, { keep, drop, hold, publicRoot }, id
   let closed = Infinity;
   let inRoot = false;
   let rootSeen = false;
+  let sourceSection = false;
+  let substantive = false;
   try {
     for (const { raw, code } of blocks(markdown.replace(/\r\n?/g, '\n').replace(/\0/g, ''))) {
       if (!raw) continue;
@@ -240,8 +242,10 @@ export function publicText(markdown, title, { keep, drop, hold, publicRoot }, id
             if (inRoot && rootSeen) throw unknown;
             rootSeen ||= inRoot;
             open = inRoot;
+            sourceSection = false;
           } else {
             open = inRoot && level === 2 && listed;
+            sourceSection = comparable(headingText) === 'fonti e documentazione';
           }
         } else {
           if (level <= closed) closed = Infinity;
@@ -281,7 +285,15 @@ export function publicText(markdown, title, { keep, drop, hold, publicRoot }, id
         // Le guide riportano solo il permalink originale, verificato a monte.
         if (publicRoot && [...html.matchAll(/<a href="([^"]*)">/g)].some((match) => match[1] !== escapeHtml(id))) throw unknown;
         const visible = textFromHtml(html);
-        if (visible && (code !== undefined || comparable(visible) !== comparable(title))) out.push({ html });
+        if (visible && (code !== undefined || comparable(visible) !== comparable(title))) {
+          out.push({ html });
+          // Una bibliografia e un insieme di titoli non sono un playbook.
+          // I soli link, anche in una rubrica operativa, non sono prosa.
+          if (publicRoot && !sourceSection) {
+            const proseOnly = textFromHtml(html.replace(/<a\b[^>]*>[\s\S]*?<\/a>/g, '')).replace(/https?:\/\/\S+/gi, '');
+            substantive ||= /[\p{L}\p{N}]/u.test(proseOnly);
+          }
+        }
       }
     }
   } catch (error) {
@@ -289,5 +301,7 @@ export function publicText(markdown, title, { keep, drop, hold, publicRoot }, id
     throw error;
   }
   const body = renderBody(out);
-  return body ? { body, images, blocks: out, held: null } : stopped('has no public section');
+  if (!body) return stopped('has no public section');
+  if (publicRoot && !substantive) return stopped('has no operational content');
+  return { body, images, blocks: out, held: null };
 }
