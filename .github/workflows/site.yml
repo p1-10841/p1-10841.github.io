@@ -6,9 +6,9 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '3-58/5 * * * *'
-    # Riconciliazione completa oraria, anche se il metadato last_edited_time non segnala cambiamenti.
-    - cron: '17 * * * *'
+    # Riconciliazione completa oraria; gli altri undici giri sono controlli leggeri.
+    - cron: '3 * * * *'
+    - cron: '8-58/5 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           # Anche un job schedulato rimasto in coda importa l'ultimo main, non un commit obsoleto.
-          ref: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && 'refs/heads/main' || github.ref }}
+          ref: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && 'refs/heads/main' || github.sha }}
       - id: revision
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
@@ -38,15 +38,19 @@ jobs:
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           SITE_SHA: ${{ steps.revision.outputs.sha }}
-          FORCE_SYNC: ${{ github.event_name != 'schedule' || github.event.schedule == '17 * * * *' }}
+          FORCE_SYNC: ${{ github.event_name != 'schedule' || github.event.schedule == '3 * * * *' }}
       - if: steps.sync.outputs.changed != 'false'
         run: node --test
       - if: steps.sync.outputs.changed == 'true'
         run: node scripts/notion.mjs
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+      - if: github.event_name == 'pull_request'
+        run: printf '%064d\n' 0 > public/notion-sync-sha256.txt
       - if: steps.sync.outputs.changed != 'false'
         uses: withastro/action@v6
+      - if: github.event_name == 'pull_request' || steps.sync.outputs.changed == 'true'
+        run: cmp public/notion-sync-sha256.txt dist/notion-sync-sha256.txt
       - if: steps.sync.outputs.changed == 'true'
         run: node scripts/notion-sync.mjs verify
         env:

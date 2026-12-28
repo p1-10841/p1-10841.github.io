@@ -125,3 +125,16 @@ test('onboarding mirrors the importer without leaking inaccessible entries', asy
   const connected = await collect(playbooks, []);
   assert.notEqual(stamp(missing), stamp(connected));
 });
+
+
+test('workflow checks every five minutes and verifies the built marker before deployment', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const workflow = await readFile(new URL('../.github/workflows/site.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /cron: '3 \* \* \* \*'/);
+  assert.match(workflow, /cron: '8-58\/5 \* \* \* \*'/);
+  assert.match(workflow, /github\.event\.schedule == '3 \* \* \* \*'/);
+  assert.match(workflow, /github\.sha/);
+  assert.match(workflow, /cmp public\/notion-sync-sha256\.txt dist\/notion-sync-sha256\.txt/);
+  assert.ok(workflow.indexOf('uses: withastro/action@v6') < workflow.indexOf('run: node scripts/notion-sync.mjs verify'));
+  assert.ok(workflow.indexOf('run: node scripts/notion-sync.mjs verify') < workflow.indexOf('uses: actions/deploy-pages@v5'));
+});
