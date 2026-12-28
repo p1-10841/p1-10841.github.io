@@ -8,7 +8,7 @@ const { slug, t, code, lang, posts, families } = Astro.props;
 // Si offrono solo le date, le fonti e le categorie che le notizie hanno davvero.
 const days = [...new Set(posts.map(dayOf))].sort().reverse();
 const facets = posts.map((post) => facetsOf(post, families));
-const sources = [...new Set(facets.map(({ host }) => host).filter(Boolean))].sort();
+const sources = [...new Set(facets.flatMap(({ hosts }) => hosts))].sort();
 const present = new Set(facets.flatMap(({ kinds }) => kinds));
 const kinds = [...families.map(({ key, label }) => ({ key, label })), { key: 'release', label: t.newsRelease }]
   .filter(({ key }) => present.has(key));

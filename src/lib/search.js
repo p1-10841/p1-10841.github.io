@@ -67,5 +67,5 @@ export function search(prepared, query) {
 
 /** Le voci di una delle fonti, categorie e date scelte; un gruppo senza scelte non filtra. */
 export const narrow = (entries, sources, kinds, days = []) => entries.filter((entry) =>
-  (!sources.length || sources.includes(entry.host)) && (!kinds.length || kinds.some((kind) => entry.kinds?.includes(kind)))
+  (!sources.length || entry.hosts?.some((host) => sources.includes(host))) && (!kinds.length || kinds.some((kind) => entry.kinds?.includes(kind)))
   && (!days.length || days.includes(entry.day)));

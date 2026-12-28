@@ -290,6 +290,8 @@ const texts = {
 };
 const fake = `
 const page = (id, title, name, summary = '') => ({ id, properties: { 'Non pubblicare': { checkbox: process.env.STOPPED === id }, Titolo: { title: [{ plain_text: title }] }, 'Data notizia': { date: { start: '2026-12-16' } }, 'ID notizia': { rich_text: [{ plain_text: name }] }, Riassunto: { rich_text: summary ? [{ plain_text: summary }] : [] } } });
+const releaseWithTwoSources = (entry) => ({ ...entry, properties: { ...entry.properties,
+  'Seconda fonte': { url: 'https://second.example/advisory' }, Versione: { rich_text: [{ plain_text: 'v2.1.0' }] }, Temi: { multi_select: [{ name: 'note-di-rilascio' }] } } });
 const assertFilter = (filter) => {
   const expected = { and: [{ property: 'Pubblica', checkbox: { equals: true } }, { or: [
     { property: 'Stato', status: { equals: 'Pronto' } },
@@ -375,7 +377,7 @@ globalThis.fetch = async (url, options = {}) => {
       page('p2', 'Due', 'CVE-2'), page('p3', 'Tre', 'pixel-brus-1'),
       page('p4', 'Quattro', 'CVE-4'), page('p5', 'Cinque', 'CVE-5'), page('p6', 'Sei', 'CVE-6'),
       page('p7', 'Sette', 'CVE-7'),
-      page('p8', 'Otto', 'CVE-8', 'Due frasi\\nscritte a mano.'), page('p9', 'Nove', 'CVE-9', 'Riguarda Brus.'),
+      releaseWithTwoSources(page('p8', 'Otto', 'CVE-8', 'Due frasi\\nscritte a mano.')), page('p9', 'Nove', 'CVE-9', 'Riguarda Brus.'),
     ];
     return Response.json(body.start_cursor
       ? { results: later.map(only), has_more: false }
@@ -498,6 +500,15 @@ test('Magi importa tre fonti ufficiali e non pubblica le altre, con date e ID st
     assert.doesNotMatch(content, /Non pubblicare il contesto|unofficial\.example|app\.notion\.com/);
     assert.match(stdout, new RegExp('magi-' + provider + ': 1 published'));
   }
+});
+
+test('seconda fonte, versione ed etichetta dei rilasci arrivano nel post', async () => {
+  const { cwd, run } = await site();
+  await run();
+  const content = await readFile(join(cwd, 'src/content/posts/cyber-news/cve-8.md'), 'utf8');
+  assert.match(content, /^secondSourceUrl: "https:\/\/second\.example\/advisory"$/m);
+  assert.match(content, /^release: true$/m);
+  assert.match(content, /^version: "2\.1\.0"$/m);
 });
 
 test('solo una nuova raccolta in attivazione può non essere ancora connessa', async () => {

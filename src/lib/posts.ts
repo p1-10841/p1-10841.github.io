@@ -1,6 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { sections as configured } from '../data/notion.json';
-import { isRelease, kindOf, primarySource } from './sources.mjs';
+import { hostOf, kindOf, primarySource, releaseMark } from './sources.mjs';
 import type { Family } from './tree';
 
 export interface Provider { name: string; image: string }
@@ -42,6 +42,9 @@ export const inTopic = (posts: Post[], topic: Topic) => posts.filter((post) => t
 
 export const newsSource = (post: Post) => primarySource(post.body ?? '', post.data.sourceUrl);
 
+/** Le fonti di una notizia: la principale e, se c'è, la seconda. */
+export const newsSources = (post: Post) => [newsSource(post), post.data.secondSourceUrl].filter((address): address is string => Boolean(address));
+
 export const dayOf = (post: Post) => post.data.date.toISOString().slice(0, 10);
 
 /** Le voci raggruppate per giorno, dal più recente. */
@@ -59,12 +62,11 @@ export const plainText = (html: string) => html.replace(/<[^>]*>/g, ' ').replace
 export const familiesOf = (topic: Topic): Family[] => topic.families
   ?? sections.filter(({ slug }) => topic.slugs.includes(slug)).map(({ slug, title, provider }) => ({ key: slug, label: provider?.name ?? title }));
 
-/** La fonte (il dominio) e le categorie di una notizia, per il filtro della ricerca. */
+/** Le fonti (i domini) e le categorie di una notizia, per il filtro della ricerca. */
 export function facetsOf(post: Post, families: { key: string }[]) {
-  const address = newsSource(post);
   const family = kindOf(sectionOf(post), post.data.family, families);
   return {
-    host: address && URL.canParse(address) ? new URL(address).hostname.replace(/^www\./, '') : '',
-    kinds: [family, isRelease(address) ? 'release' : undefined].filter((kind): kind is string => Boolean(kind)),
+    hosts: [...new Set(newsSources(post).map(hostOf).filter(Boolean))],
+    kinds: [family, releaseMark(post.data, newsSource(post)) ? 'release' : undefined].filter((kind): kind is string => Boolean(kind)),
   };
 }

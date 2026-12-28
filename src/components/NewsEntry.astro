@@ -1,16 +1,18 @@
 ---
 import { render } from 'astro:content';
-import { newsSource, sectionOf, type Post } from '../lib/posts';
+import { newsSource, newsSources, sectionOf, type Post } from '../lib/posts';
 import type { Copy } from '../lib/languages';
 import ProviderBadge from './ProviderBadge.astro';
-import { isRelease, releaseNumber } from '../lib/sources.mjs';
+import { hostOf, releaseMark } from '../lib/sources.mjs';
 interface Props { post: Post; level: 3 | 4; t: Copy }
 const { post, level, t } = Astro.props;
 const provider = sectionOf(post)?.provider;
 const detail = `/posts/${post.id}/`;
 const source = newsSource(post);
 // Un rilascio senza numero ha comunque un segno.
-const release = isRelease(source) ? releaseNumber(source) || '◆' : '';
+const release = releaseMark(post.data, source);
+// Con due fonti, sotto la carta si raggiungono entrambe.
+const sources = post.data.secondSourceUrl ? newsSources(post) : [];
 const Heading = level === 3 ? 'h3' : 'h4';
 const { Content } = await render(post);
 ---
@@ -21,6 +23,11 @@ const { Content } = await render(post);
   <Heading>{post.data.title}{source && <span class="news-external" aria-hidden="true"> ↗</span>}</Heading>
   {post.data.summary && <p>{post.data.summary}</p>}
 </a>
+{sources.length > 1 && (
+  <ul class="news-sources" dir="ltr" aria-label={t.newsOriginal}>
+    {sources.map((address) => <li><a href={address}>{hostOf(address)} <span aria-hidden="true">↗</span></a></li>)}
+  </ul>
+)}
 {source && (
   <details class="news-more">
     <summary aria-label={t.newsDetails} title={t.newsDetails}></summary>

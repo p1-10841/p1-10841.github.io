@@ -74,6 +74,15 @@ const guideSource = (address, publisher, author, allowed) => {
   return allowed.some((source) => url.hostname === source.host
     && publisher === source.publisher && source.authors.includes(author));
 };
+/** Un indirizzo https pulito; nelle sezioni di un produttore, solo nei suoi domini. */
+const official = (address, section) => {
+  let url;
+  try { url = new URL(address); } catch { return false; }
+  if (url.protocol !== 'https:' || url.username || url.password || url.port) return false;
+  return !section.provider || section.sourceDomains.some((host) => url.hostname === host || url.hostname.endsWith('.' + host))
+    || (url.hostname === 'github.com' && section.sourceOwners.includes(url.pathname.split('/')[1]?.toLowerCase()));
+};
+const acceptedSecond = (address, section) => official(address, section) && !containsPrivateText(address, section.hold);
 const validDay = (date) => /^\d{4}-\d{2}-\d{2}$/.test(date ?? '')
   && !Number.isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
 const { sections } = JSON.parse(await readFile('src/data/notion.json', 'utf8'));
@@ -110,11 +119,7 @@ for (const section of sections) {
     // ID stabile anche se il titolo/URL canonico cambia, senza esporre l'ID Notion.
     const name = section.provider || guide ? createHash('sha256').update(page.id).digest('hex').slice(0, 24) : slug(id) || slug(page.id);
     if (section.provider) {
-      let url;
-      try { url = new URL(officialSource); } catch { /* manca la fonte */ }
-      const accepted = url && (section.sourceDomains.some((host) => url.hostname === host || url.hostname.endsWith('.' + host))
-        || (url.hostname === 'github.com' && section.sourceOwners.includes(url.pathname.split('/')[1]?.toLowerCase())));
-      if (!accepted || url.protocol !== 'https:' || url.username || url.password || url.port) {
+      if (!official(officialSource, section)) {
         hold(page, 'lacks a valid source');
         continue;
       }
@@ -133,6 +138,9 @@ for (const section of sections) {
       continue;
     }
 
+    const release = !guide && themes.includes('note-di-rilascio');
+    // La versione è un numero scritto su Notion: qualunque altra cosa si ignora.
+    const version = guide ? '' : text(page.properties[properties.version]).match(/^v?(\d+(\.\d+)+[0-9A-Za-z.-]{0,20})$/)?.[1] ?? '';
     if (guide && [title, summary].some((value) => containsPrivateText(value, section.hold))) { hold(page, 'names a private term'); continue; }
 
     const source = await notion(`/pages/${page.id}/markdown?markdown_version=v2`);
@@ -157,7 +165,11 @@ for (const section of sections) {
     const brief = summary || firstSentences(blocks);
     const primary = primarySource(post + sourceLink, officialSource);
     const family = familyOf(themes, section.families);
-    const front = `---\ntitle: ${JSON.stringify(title)}\n${brief && `summary: ${JSON.stringify(brief)}\n`}${primary ? `sourceUrl: ${JSON.stringify(primary)}\n` : ''}date: ${date}\nlang: ${section.lang}\n${guide ? `kind: guide\nauthor: ${JSON.stringify(author)}\npublisher: ${JSON.stringify(publisher)}\ntags: ${JSON.stringify(themes)}\n` : ''}${family ? `family: ${family}\n` : ''}---\n`;
+    // La seconda fonte della stessa notizia: stesse condizioni della prima, altrimenti resta fuori la sola fonte.
+    const given = !guide && page.properties[properties.second]?.url;
+    const second = given && acceptedSecond(given, section) && new URL(given).href !== primary ? new URL(given).href : '';
+    if (given && !second && !acceptedSecond(given, section)) console.log(`::warning::${section.slug}: page ${slug(page.id)} has a second source that is not accepted`);
+    const front = `---\ntitle: ${JSON.stringify(title)}\n${brief && `summary: ${JSON.stringify(brief)}\n`}${primary ? `sourceUrl: ${JSON.stringify(primary)}\n` : ''}date: ${date}\nlang: ${section.lang}\n${guide ? `kind: guide\nauthor: ${JSON.stringify(author)}\npublisher: ${JSON.stringify(publisher)}\ntags: ${JSON.stringify(themes)}\n` : ''}${family ? `family: ${family}\n` : ''}${second ? `secondSourceUrl: ${JSON.stringify(second)}\n` : ''}${release ? 'release: true\n' : ''}${version ? `version: ${JSON.stringify(version)}\n` : ''}---\n`;
     await writeFile(`${folder}/${name}.md`, `${front}\n${post}${sourceLink}\n`);
   }
   console.log(`${section.slug}: ${names.size} published`);

@@ -13,6 +13,8 @@
         "stop": "Non pubblicare",
         "title": "Titolo",
         "date": "Data notizia",
+        "second": "Seconda fonte",
+        "version": "Versione",
         "id": "ID notizia",
         "summary": "Riassunto",
         "themes": "Temi"
@@ -70,9 +72,12 @@
         "stop": "Non pubblicare",
         "title": "Titolo",
         "date": "Data pubblicazione",
+        "second": "Seconda fonte",
+        "version": "Versione",
         "dateFallback": "Rilevata",
         "summary": "Riassunto",
-        "source": "Fonte ufficiale"
+        "source": "Fonte ufficiale",
+        "themes": "Temi"
       },
       "keep": [
         "Cosa cambia",
@@ -133,9 +138,12 @@
         "stop": "Non pubblicare",
         "title": "Titolo",
         "date": "Data pubblicazione",
+        "second": "Seconda fonte",
+        "version": "Versione",
         "dateFallback": "Rilevata",
         "summary": "Riassunto",
-        "source": "Fonte ufficiale"
+        "source": "Fonte ufficiale",
+        "themes": "Temi"
       },
       "keep": [
         "Cosa cambia",
@@ -193,9 +201,12 @@
         "stop": "Non pubblicare",
         "title": "Titolo",
         "date": "Data pubblicazione",
+        "second": "Seconda fonte",
+        "version": "Versione",
         "dateFallback": "Rilevata",
         "summary": "Riassunto",
-        "source": "Fonte ufficiale"
+        "source": "Fonte ufficiale",
+        "themes": "Temi"
       },
       "keep": [
         "Cosa cambia",

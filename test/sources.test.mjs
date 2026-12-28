@@ -80,3 +80,18 @@ test('la categoria è la famiglia della notizia, altrimenti la sua sezione, altr
   assert.equal(kindOf({ slug: 'cyber-news' }, 'dati', families), 'dati');
   assert.equal(kindOf({ slug: 'cyber-news' }, undefined, families), 'falle');
 });
+
+test('releaseMark: la versione di Notion vince su quella dell\'indirizzo', async () => {
+  const { releaseMark, hostOf } = await import('../src/lib/sources.mjs');
+  const tag = 'https://github.com/o/r/releases/tag/v1.2.3';
+  assert.equal(releaseMark({}, tag), '1.2.3');
+  assert.equal(releaseMark({ version: '2.0.0' }, tag), '2.0.0');
+  assert.equal(releaseMark({ release: true }, 'https://example.com/post'), '◆');
+  assert.equal(releaseMark({ version: '2.0.0' }, 'https://example.com/post'), '');
+  assert.equal(hostOf('https://www.example.com/a'), 'example.com');
+});
+
+test('citedSources conta la seconda fonte una volta per notizia', () => {
+  const posts = [{ data: { secondSourceUrl: 'https://two.example/b' }, body: '<a href="https://one.example/a">a</a> <a href="https://two.example/b">b</a>' }];
+  assert.deepEqual(citedSources(posts).map(({ domain, count }) => [domain, count]), [['one.example', 1], ['two.example', 1]]);
+});

@@ -597,6 +597,7 @@ html:not(.js) .search { display: none; }
 .news-body img { max-width: 100%; height: auto; }
 .news-body pre { padding: 10px; overflow: auto; }
 .card .news-body a, .news .news-body a { text-decoration: underline; }
+.news-sources { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; padding: 0; list-style: none; font-size: 12px; overflow-wrap: anywhere; }
 .news-external { font-size: 0.8em; color: var(--quiet); }
 
 .day { position: relative; }
