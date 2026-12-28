@@ -1,4 +1,5 @@
 // Il ritratto vivo: gli occhi seguono il puntatore, le palpebre battono, le sopracciglia cambiano espressione.
+// Al tocco di un dito fa l'occhiolino.
 const between = (low: number, high: number) => low + Math.random() * (high - low);
 // Espressione, spostamento delle palpebre (in su è negativo), durata in millisecondi.
 const MOODS = [['up', -1, 1300], ['wow', -2, 1100], ['frown', 0, 1500]] as const;
@@ -18,6 +19,7 @@ export class Gaze {
   private lid = 0;
   private last = -1;
   private nap = 0;
+  private winking = 0;
   private mouse?: [number, number];
 
   constructor(private el: SVGElement, private calm: MediaQueryList) {
@@ -34,9 +36,18 @@ export class Gaze {
       delete this.el.dataset.near;
       this.draw();
     });
+    el.addEventListener('pointerup', (event) => { if (event.pointerType !== 'mouse') this.wink(); });
     this.blink();
     this.frown();
     this.doze();
+  }
+
+  private wink() {
+    if (this.calm.matches) return;
+    this.wake();
+    this.el.dataset.wink = '';
+    window.clearTimeout(this.winking);
+    this.winking = window.setTimeout(() => delete this.el.dataset.wink, 700);
   }
 
   follow() { if (this.mouse) this.look(...this.mouse); }
