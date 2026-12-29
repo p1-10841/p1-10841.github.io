@@ -18,6 +18,14 @@ export function isRelease(address) {
   return url.pathname.split('/').some((part) => /^(releases|(.+-)?(release-notes|changelog))(\.(md|html?|txt))?$/i.test(part));
 }
 
+/** Il segno di un rilascio: la versione scritta su Notion, altrimenti quella dell'indirizzo; vuoto se non è un rilascio. */
+export function releaseMark({ release, version } = {}, address) {
+  return release || isRelease(address) ? version || releaseNumber(address) || '◆' : '';
+}
+
+/** Il dominio di una fonte, com'è mostrato. */
+export const hostOf = (address) => httpURL(address)?.hostname.replace(/^www\./, '') ?? '';
+
 /** Il numero di versione di un rilascio, dal tag nell'indirizzo; altrimenti vuoto. */
 export function releaseNumber(address) {
   const tag = httpURL(address)?.pathname.match(/\/releases\/tag\/(.+?)\/?$/)?.[1] ?? '';
@@ -43,8 +51,11 @@ export function citedSources(posts) {
   for (const post of posts) {
     if (post.data?.draft) continue;
     const visited = new Set();
-    for (const match of (post.body ?? '').matchAll(/<a href="([^"]+)">/g)) {
-      const source = sourceOf(match[1]);
+    const linked = [...(post.body ?? '').matchAll(/<a href="([^"]+)">/g)].map((match) => match[1]);
+    // La seconda fonte sta nella scheda: conta anche se il testo non la cita.
+    if (post.data?.secondSourceUrl) linked.push(post.data.secondSourceUrl.replace(/&/g, '&amp;'));
+    for (const address of linked) {
+      const source = sourceOf(address);
       if (!source || visited.has(source.domain)) continue;
       visited.add(source.domain);
       const current = sources.get(source.domain);

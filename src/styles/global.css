@@ -163,11 +163,11 @@ dt { color: var(--violet); font-weight: 700; }
 @media (max-width: 700px) { :is(#posts, #reads, #contacts) > .body { padding-inline: 16px; } }
 .reads br { display: none; }
 #contacts .contacts { row-gap: 16px; }
-/* Il titolo di una voce è viola e comincia con «>», come un prompt. */
+/* Il titolo di una voce è in grassetto e comincia con «>», come un prompt. */
 .flow:not(.tree) .body :is(h3, dt), #posts h3, .reads a {
   display: block;
   margin-block-end: 8px;
-  color: var(--violet);
+  color: var(--ink);
   font-weight: 700;
 }
 .flow:not(.tree) .body :is(h3, dt), #posts h3, .reads a { position: relative; padding-inline-start: 2ch; }
@@ -307,6 +307,10 @@ svg.fish { display: block; width: 100%; height: 100%; overflow: visible; }
 .io[data-near="left"] .left > :not(.shut), .io[data-near="right"] .right > :not(.shut) { display: none; }
 .io[data-near="left"] .left .shut, .io[data-near="right"] .right .shut { display: inline; }
 @keyframes shiver { 0% { transform: translate(-1px, 0); } 25% { transform: translate(0, 1px); } 50% { transform: translate(1px, 0); } 75% { transform: translate(0, -1px); } }
+/* Un tocco sul ritratto, dal telefono: l'occhio sinistro si strizza. */
+.io { -webkit-tap-highlight-color: transparent; }
+.io[data-wink] .big.left, .io[data-wink] .left .shut { display: inline; }
+.io[data-wink] .left > :not(.shut) { display: none; }
 /* Ogni tanto si addormenta: occhi chiusi e zZzZ che sale e svanisce. */
 .zzz { display: none; }
 .io[data-asleep] .zzz { display: inline; }
@@ -593,6 +597,7 @@ html:not(.js) .search { display: none; }
 .news-body img { max-width: 100%; height: auto; }
 .news-body pre { padding: 10px; overflow: auto; }
 .card .news-body a, .news .news-body a { text-decoration: underline; }
+.news-sources { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; padding: 0; list-style: none; font-size: 12px; overflow-wrap: anywhere; }
 .news-external { font-size: 0.8em; color: var(--quiet); }
 
 .day { position: relative; }

@@ -1,6 +1,7 @@
 import { narrow, prepare, search } from './search.js';
+import { hostOf } from './sources.mjs';
 
-interface Entry { url: string; sourceUrl?: string; title: string; summary?: string; text: string; day: string; provider?: { name: string; image: string }; release?: string; html?: string; host?: string; kinds?: string[] }
+interface Entry { url: string; sourceUrl?: string; secondSourceUrl?: string; title: string; summary?: string; text: string; day: string; provider?: { name: string; image: string }; release?: string; html?: string; hosts?: string[]; kinds?: string[] }
 const most = 30;
 
 for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
@@ -18,7 +19,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
   const chosen = (name: string) => boxes.filter((box) => box.name === name && box.checked).map((box) => box.value);
   const wanted = () => JSON.stringify([input.value.trim(), chosen('source'), chosen('kind'), chosen('day')]);
 
-  const item = ({ url, sourceUrl, title, summary, day, provider, release, html }: Entry) => {
+  const item = ({ url, sourceUrl, secondSourceUrl, title, summary, day, provider, release, html }: Entry) => {
     const li = document.createElement('li');
     li.className = 'card'; // la stessa cornice delle notizie sulla linea, con la linguetta nell'angolo
     const heading = document.createElement('h3');
@@ -64,6 +65,24 @@ for (const form of document.querySelectorAll<HTMLFormElement>('.search')) {
     }
     link.append(heading, text, time);
     li.append(link);
+    if (sourceUrl && secondSourceUrl) {
+      const sources = document.createElement('ul');
+      sources.className = 'news-sources';
+      sources.dir = 'ltr';
+      sources.setAttribute('aria-label', form.dataset.original!);
+      for (const address of [sourceUrl, secondSourceUrl]) {
+        const entry = document.createElement('li');
+        const source = document.createElement('a');
+        source.href = address;
+        const arrow = document.createElement('span');
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = ' ↗';
+        source.append(hostOf(address), arrow);
+        entry.append(source);
+        sources.append(entry);
+      }
+      li.append(sources);
+    }
     if (sourceUrl) {
       // La stessa linguetta delle carte; il testo è quello che la pagina della notizia mostra già.
       const more = document.createElement('details');
