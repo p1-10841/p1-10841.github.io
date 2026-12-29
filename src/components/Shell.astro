@@ -31,6 +31,7 @@ const sections = [
 ];
 const news = topics.filter((topic) => topic.showEmpty || inTopic(all, topic).length).map(({ topic, topicName }) => ({ sub: `news/${topic}/`, name: topicName, icon: drawn(topic) }));
 const guides = 'guides/';
+const podcast = 'podcast/';
 const current = (page: string) => (page === sub ? 'page' : undefined);
 ---
 <BaseLayout title={title} description={description} code={code} sub={sub}>
@@ -49,12 +50,15 @@ const current = (page: string) => (page === sub ? 'page' : undefined);
         <a class="branch" href={path(code)}>{t.portfolio} <span class="hint" aria-hidden="true">H</span></a>
         <ul>{sections.map(({ id, label }) => <li><a href={`${path(code)}#${id}`} title={label} data-section={sub ? undefined : id}>{sectionIcon(id) && <Icon name={sectionIcon(id)!} />}<span>{label}</span></a></li>)}</ul>
       </div>
-      <div class:list={['area', { on: sub && sub !== guides }]}>
+      <div class:list={['area', { on: sub && sub !== guides && sub !== podcast }]}>
         <a class="branch" href={`${path(code)}${news[0]?.sub ?? guides}`}>{t.deep} <span class="hint" aria-hidden="true">L</span></a>
         <ul>{news.map((page) => <li><a href={`${path(code)}${page.sub}`} title={page.name} aria-current={current(page.sub)}>{page.icon && <Icon name={page.icon} />}<span>{page.name}</span></a></li>)}</ul>
       </div>
       <div class:list={['area', { on: sub === guides }]}>
-        <a class="branch guides" href={`${path(code)}${guides}`} aria-current={current(guides)}>{t.guides}</a>
+        <a class="branch single guides" href={`${path(code)}${guides}`} aria-current={current(guides)}>{t.guides}</a>
+      </div>
+      <div class:list={['area', { on: sub === podcast }]}>
+        <a class="branch single podcast" href={`${path(code)}${podcast}`} aria-current={current(podcast)}>{t.podcast}</a>
       </div>
     </nav>
 

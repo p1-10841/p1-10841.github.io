@@ -90,7 +90,7 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
   function known(): Command[] {
     const theme = (value: string) => () => { if (document.documentElement.dataset.theme !== value) click('.theme'); };
     return [
-      ...[...document.querySelectorAll<HTMLAnchorElement>('.menu li a, .menu .guides')].map((link) => ({ title: link.textContent!, run: () => link.click() })),
+      ...[...document.querySelectorAll<HTMLAnchorElement>('.menu li a, .menu .branch.single')].map((link) => ({ title: link.textContent!, run: () => link.click() })),
       { title: 'set background=dark', text: 'theme colorscheme', run: theme('dark') },
       { title: 'set background=light', text: 'theme colorscheme', run: theme('light') },
       { title: 'lang', text: 'l language', run: () => click('.pick') },
@@ -174,7 +174,7 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
     // AltGr serve a scrivere [ e ] su molte tastiere: non è una scorciatoia.
     if ((event.ctrlKey || event.altKey || event.metaKey) && !event.getModifierState('AltGraph')) return;
     const target = event.target as HTMLElement;
-    if (target.closest('dialog')) return;
+    if (target.closest('dialog, audio, [data-podcast-player] button')) return;
     if (target.matches(editable)) {
       if (event.key === 'Escape' || (event.key === 'Enter' && target === find)) {
         event.preventDefault();

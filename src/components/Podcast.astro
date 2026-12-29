@@ -1,0 +1,56 @@
+---
+import Shell from './Shell.astro';
+import Title from './Title.astro';
+import { copy, dateTag, type Code } from '../lib/languages';
+import raw from '../data/podcasts.json';
+import { validatePodcasts, formatTime, rates } from '../lib/podcasts.mjs';
+
+interface Props { code: Code }
+const { code } = Astro.props;
+const t = copy[code];
+const episodes = validatePodcasts(raw);
+const date = (value: string) => new Intl.DateTimeFormat(dateTag(code), { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(value));
+const player = 'https://ascolta-brus.earthy-koi-9889.chatgpt.site/';
+---
+<Shell title={`${t.podcast}, Mattia Bruscia`} description={t.podcastAbout} code={code} sub="podcast/">
+  <section class="body podcast-page" aria-labelledby="podcast-title">
+    <Title id="podcast" text={t.podcast} />
+    <p class="typed">{t.podcastAbout}</p>
+    <h3 class="podcast-heading">{t.podcastPublished}</h3>
+    {!episodes.length && <p class="podcast-empty">{t.podcastEmpty}</p>}
+    <ul class="podcast-episodes">
+      {episodes.map((episode) => (
+        <li class="card podcast-episode" id={`episode-${episode.id}`} data-podcast-player>
+          <h3 lang="it" dir="auto">{episode.title}</h3>
+          <p class="quiet"><time datetime={episode.date}>{date(episode.date)}</time> · <bdi>{formatTime(episode.duration)}</bdi></p>
+          <p lang="it" dir="auto">{episode.summary}</p>
+          <p class="podcast-source">{t.podcastSource}: <a href={episode.sourceUrl} rel="noreferrer" referrerpolicy="no-referrer"><bdi>{episode.sourceTitle}</bdi> ↗</a> · <bdi>{episode.author}</bdi></p>
+          <audio controls preload="none" src={episode.audioUrl} aria-label={episode.title}></audio>
+          <div class="podcast-controls" hidden>
+            <button type="button" data-seek="-15" aria-label={t.podcastBack} title={t.podcastBack}>−15s</button>
+            <button type="button" data-seek="15" aria-label={t.podcastForward} title={t.podcastForward}>+15s</button>
+            <label>{t.podcastSpeed} <select data-speed aria-label={t.podcastSpeed}>
+              {rates.map((rate) => <option value={rate} selected={rate === 1}>{rate}×</option>)}
+            </select></label>
+          </div>
+          {episode.chapters?.length > 0 && <div class="podcast-chapters" hidden>
+            <h4>{t.podcastChapters}</h4>
+            <ul>{episode.chapters.map((chapter) => <li><button type="button" data-chapter={chapter.start}> <bdi>{formatTime(chapter.start)}</bdi> · <bdi lang="it">{chapter.title}</bdi></button></li>)}</ul>
+          </div>}
+          <a class="podcast-download" href={episode.audioUrl} download>{t.podcastDownload} ↓</a>
+        </li>
+      ))}
+    </ul>
+    <div class="card podcast-card">
+      <svg class="podcast-wave" width="96" height="48" viewBox="0 0 32 16" aria-hidden="true" shape-rendering="crispEdges">
+        <path d="M1 7h2v2H1zm4-3h2v8H5zm4 1h2v6H9zm4-5h2v16h-2zm4 3h2v10h-2zm4-2h2v14h-2zm4 5h2v4h-2zm4 1h2v2h-2z" fill="currentColor" />
+      </svg>
+      <h3 lang="it">Ascolta</h3>
+      <p>{t.podcastAccess}</p>
+      <a class="podcast-open" href={player} rel="noreferrer" referrerpolicy="no-referrer">{t.podcastOpen} <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+</Shell>
+<script>
+  import '../lib/podcast-player';
+</script>

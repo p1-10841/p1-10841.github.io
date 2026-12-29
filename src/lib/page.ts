@@ -7,7 +7,7 @@ import { Portrait } from './portrait';
 import { retype, type as write } from './typing';
 
 const menu = document.querySelector<HTMLElement>('.menu')!;
-const index = [...menu.querySelectorAll<HTMLAnchorElement>('li a, .guides')];
+const index = [...menu.querySelectorAll<HTMLAnchorElement>('li a, .branch.single')];
 const links = index.filter((link) => link.dataset.section); // le sezioni di questa pagina
 const sections = links.map((link) => document.getElementById(link.dataset.section!)!);
 const pane = document.querySelector<HTMLElement>('.det')!;
@@ -237,7 +237,7 @@ document.addEventListener('keydown', (event) => {
   // Se la pagina scorre da sola, il menu torna a seguirla.
   if (['PageDown', 'PageUp', 'Home', 'End'].includes(key) || (!wide.matches && ['ArrowUp', 'ArrowDown'].includes(key))) chosen = false;
   if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || (event.shiftKey && !space)) return;
-  if (target.closest('input, textarea, dialog') || (space && target.closest('button'))) return;
+  if (target.closest('input, textarea, select, dialog, audio') || (space && target.closest('button'))) return;
   if (space || ['PageDown', 'PageUp', 'Home', 'End'].includes(key)) {
     chosen = false;
     if (!wide.matches || pane.contains(target)) return;

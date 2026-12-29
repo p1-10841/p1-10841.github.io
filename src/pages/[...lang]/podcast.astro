@@ -1,0 +1,6 @@
+---
+import Podcast from '../../components/Podcast.astro';
+import { everyLanguage } from '../../lib/languages';
+export const getStaticPaths = () => everyLanguage.map(({ lang, code }) => ({ params: { lang }, props: { code } }));
+---
+<Podcast code={Astro.props.code} />
