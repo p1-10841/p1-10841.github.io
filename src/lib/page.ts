@@ -237,7 +237,7 @@ document.addEventListener('keydown', (event) => {
   // Se la pagina scorre da sola, il menu torna a seguirla.
   if (['PageDown', 'PageUp', 'Home', 'End'].includes(key) || (!wide.matches && ['ArrowUp', 'ArrowDown'].includes(key))) chosen = false;
   if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || (event.shiftKey && !space)) return;
-  if (target.closest('input, textarea, dialog') || (space && target.closest('button'))) return;
+  if (target.closest('input, textarea, select, dialog, audio') || (space && target.closest('button'))) return;
   if (space || ['PageDown', 'PageUp', 'Home', 'End'].includes(key)) {
     chosen = false;
     if (!wide.matches || pane.contains(target)) return;

@@ -818,7 +818,7 @@ summary .quiet { font-weight: 400; }
 .playbook-card .news-body pre, .post.playbook .text pre { box-sizing: border-box; min-width: 0; max-width: 100%; white-space: pre; overflow-wrap: normal; overflow-x: auto; background: var(--shade); border: 1px solid var(--edge); }
 @media (max-width: 700px) { .playbook-card { padding: 12px; } }
 
-/* Podcast: only a local entry point to the authenticated library, never an embedded feed. */
+/* Podcast: public approved catalogue + separate private library link. */
 .podcast-card { margin-block-start: 24px; padding: 22px; max-width: 68ch; }
 .podcast-wave { display: block; color: var(--violet); margin-block-end: 14px; }
 .podcast-card h3 { font-size: 24px; margin-block-end: 8px; }
@@ -828,3 +828,20 @@ summary .quiet { font-weight: 400; }
   .menu .branch { font-size: clamp(11px, 3.2vw, 14px); padding-inline: 3px; }
   .podcast-card { padding: 16px; }
 }
+
+.podcast-heading { margin-block: 22px 10px; }
+.podcast-empty { color: var(--quiet); }
+.podcast-episodes { list-style: none; padding: 0; margin: 0; }
+.podcast-episode { margin-block: 12px; min-width: 0; overflow-wrap: anywhere; }
+.podcast-episode h3 { font-size: 20px; }
+.podcast-source { font-size: .9em; margin-block: 10px; }
+.podcast-episode audio { display: block; width: 100%; max-width: 100%; margin-block: 14px; }
+.podcast-controls:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: 12px; }
+.podcast-controls button, .podcast-controls select, .podcast-chapters button, .podcast-download { min-height: 44px; padding: 8px 12px; border: 2px solid var(--edge); background: var(--shade); color: var(--violet); font: inherit; max-width: 100%; }
+.podcast-controls button:disabled, .podcast-chapters button:disabled { opacity: .6; cursor: default; }
+.podcast-controls label { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.podcast-chapters ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; }
+.podcast-chapters button { text-align: start; overflow-wrap: anywhere; }
+.podcast-episode a.podcast-download { display: inline-flex; align-items: center; margin-block-start: 10px; text-decoration: none; font-weight: 700; }
+.podcast-episode button:not(:disabled):hover, .podcast-download:hover { background: var(--leaf-hover); }
+@media (max-width: 700px) { .podcast-episode { padding: 14px; } .podcast-controls label { flex-basis: 100%; } }

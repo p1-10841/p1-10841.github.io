@@ -174,7 +174,7 @@ export function keys({ box, scroll = (top) => box().scrollBy({ top, behavior: 'i
     // AltGr serve a scrivere [ e ] su molte tastiere: non è una scorciatoia.
     if ((event.ctrlKey || event.altKey || event.metaKey) && !event.getModifierState('AltGraph')) return;
     const target = event.target as HTMLElement;
-    if (target.closest('dialog')) return;
+    if (target.closest('dialog, audio, [data-podcast-player] button')) return;
     if (target.matches(editable)) {
       if (event.key === 'Escape' || (event.key === 'Enter' && target === find)) {
         event.preventDefault();
