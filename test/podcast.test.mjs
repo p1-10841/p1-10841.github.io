@@ -11,7 +11,7 @@ test('Podcast is localized alongside the other branches and available for every 
   assert.equal(names.filter(n => n.endsWith('.json')).length, 14);
   for (const name of names.filter(n => n.endsWith('.json'))) {
     const copy = JSON.parse(await file('src/i18n/' + name));
-    for (const key of ['podcast','podcastAbout','podcastAccess','podcastOpen','podcastPublished','podcastEmpty','podcastSource','podcastDownload','podcastSpeed','podcastBack','podcastForward','podcastChapters']) assert.ok(copy[key]?.trim(), name + ': ' + key);
+    for (const key of ['podcast','podcastAbout','podcastPlay','podcastPause','podcastSeek','podcastError','podcastPublished','podcastEmpty','podcastSource','podcastDownload','podcastSpeed','podcastBack','podcastForward','podcastChapters']) assert.ok(copy[key]?.trim(), name + ': ' + key);
   }
   assert.match(await file('src/pages/[...lang]/podcast.astro'), /everyLanguage\.map/);
   const shell = await file('src/components/Shell.astro');
@@ -21,19 +21,23 @@ test('Podcast is localized alongside the other branches and available for every 
   assert.match(await file('src/lib/keys.ts'), /\.menu li a, \.menu \.branch\.single/);
 });
 
-test('public player uses approved static data only, private Ascolta is a normal navigation link', async () => {
+test('single public player has disabled empty state and no private access', async () => {
   const component = await file('src/components/Podcast.astro');
-  assert.match(component, /href=\{player\} rel="noreferrer" referrerpolicy="no-referrer"/);
   assert.match(component, /episodes = validatePodcasts\(raw\)/);
   assert.match(component, /episodes\.map/);
-  assert.match(component, /<audio controls preload="none" src=\{episode.audioUrl\}/);
-  assert.match(component, /href=\{episode.audioUrl\} download/);
-  assert.doesNotMatch(component, /<(iframe|video)\b|\bfetch\(|\bpreconnect\b/);
+  assert.match(component, /<audio data-audio preload="metadata" hidden><\/audio>/);
+  assert.match(component, /data-progress disabled/);
+  assert.match(component, /data-play[^>]*disabled/);
+  assert.match(component, /data-episode-details hidden=\{!first\}/);
+  assert.match(component, /data-episode-download href=\{first\?\.audioUrl\} download/);
+  assert.doesNotMatch(component, /Ascolta|chatgpt\.site|<(iframe|video)\b|\bfetch\(|\bpreconnect\b/);
   assert.match(component, /sub="podcast\/"/);
   const css = await file('src/styles/global.css');
   assert.match(css, /repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(css, /grid-area: 2 \/ 1 \/ auto \/ -1/);
-  assert.match(css, /\.podcast-card \.podcast-open[^}]*min-height: 44px/);
+  assert.match(css, /\.podcast-transport button[^}]*min-height: 44px/);
+  assert.match(css, /\.podcast-layout \{ display: grid; grid-template-columns: minmax\(0, 1fr\)/);
+  assert.match(css, /@media \(min-width: 1350px\).*\.podcast-layout/);
 });
 
 test('published catalogue requires explicit approval and every required field', () => {
