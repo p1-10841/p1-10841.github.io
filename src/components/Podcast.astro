@@ -1,0 +1,24 @@
+---
+import Shell from './Shell.astro';
+import Title from './Title.astro';
+import { copy, type Code } from '../lib/languages';
+
+interface Props { code: Code }
+const { code } = Astro.props;
+const t = copy[code];
+const player = 'https://ascolta-brus.earthy-koi-9889.chatgpt.site/';
+---
+<Shell title={`${t.podcast}, Mattia Bruscia`} description={t.podcastAbout} code={code} sub="podcast/">
+  <section class="body podcast-page" aria-labelledby="podcast-title">
+    <Title id="podcast" text={t.podcast} />
+    <p class="typed">{t.podcastAbout}</p>
+    <div class="card podcast-card">
+      <svg class="podcast-wave" width="96" height="48" viewBox="0 0 32 16" aria-hidden="true" shape-rendering="crispEdges">
+        <path d="M1 7h2v2H1zm4-3h2v8H5zm4 1h2v6H9zm4-5h2v16h-2zm4 3h2v10h-2zm4-2h2v14h-2zm4 5h2v4h-2zm4 1h2v2h-2z" fill="currentColor" />
+      </svg>
+      <h3 lang="it">Ascolta</h3>
+      <p>{t.podcastAccess}</p>
+      <a class="podcast-open" href={player} rel="noreferrer" referrerpolicy="no-referrer">{t.podcastOpen} <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+</Shell>

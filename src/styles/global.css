@@ -715,14 +715,14 @@ summary .quiet { font-weight: 400; }
   .role { margin-top: 92px; }
   .io { width: 130px; }
   .menu { position: sticky; top: 0; z-index: 3; padding: 0; background: var(--leaf); }
-  /* Sul telefono l'indice ha due righe: i tre rami, poi le voci del ramo aperto. */
-  .menu { display: grid; grid-template-columns: 1fr 1.3fr 1fr; }
+  /* Sul telefono l'indice ha due righe: i quattro rami, poi le voci del ramo aperto. */
+  .menu { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) repeat(2, minmax(0, 1fr)); }
   .menu.pane { overflow: visible; }
   .area { display: contents; }
-  .menu .branch { padding: 9px 6px; text-align: center; }
+  .menu .branch { padding: 9px 4px; text-align: center; min-width: 0; overflow-wrap: anywhere; display: grid; place-content: center; }
   .area.on .branch { background: var(--paper); box-shadow: inset 0 4px 0 var(--fill); }
   .area:not(.on) > ul { display: none; }
-  .area > ul { grid-area: 2 / 1 / auto / 4; border-top: 2px solid var(--edge); background: var(--paper); }
+  .area > ul { grid-area: 2 / 1 / auto / -1; border-top: 2px solid var(--edge); background: var(--paper); }
   /* Le voci si dividono tutta la riga. Se le scritte non ci stanno, page.ts le cambia in icone. */
   .menu ul { display: flex; flex-wrap: wrap; }
   .menu li { flex: 1 0 auto; }
@@ -817,3 +817,14 @@ summary .quiet { font-weight: 400; }
 .playbook-more > summary { color: var(--violet); }
 .playbook-card .news-body pre, .post.playbook .text pre { box-sizing: border-box; min-width: 0; max-width: 100%; white-space: pre; overflow-wrap: normal; overflow-x: auto; background: var(--shade); border: 1px solid var(--edge); }
 @media (max-width: 700px) { .playbook-card { padding: 12px; } }
+
+/* Podcast: only a local entry point to the authenticated library, never an embedded feed. */
+.podcast-card { margin-block-start: 24px; padding: 22px; max-width: 68ch; }
+.podcast-wave { display: block; color: var(--violet); margin-block-end: 14px; }
+.podcast-card h3 { font-size: 24px; margin-block-end: 8px; }
+.podcast-card .podcast-open { display: inline-flex; align-items: center; gap: .75ch; flex-wrap: wrap; margin-block-start: 18px; padding: 10px 16px; border: 2px solid var(--edge); color: var(--violet); text-decoration: none; font-weight: 700; min-height: 44px; max-width: 100%; }
+.podcast-card .podcast-open:hover { background: var(--leaf-hover); }
+@media (max-width: 430px) {
+  .menu .branch { font-size: clamp(11px, 3.2vw, 14px); padding-inline: 3px; }
+  .podcast-card { padding: 16px; }
+}

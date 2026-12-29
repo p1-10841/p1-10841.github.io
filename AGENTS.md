@@ -74,6 +74,10 @@ Playbooks usa la stessa importazione, ma una politica di pubblicazione diversa: 
 
 Solo H1 «Playbook operativo» e le rubriche H2 previste in `notion.json` sono pubbliche. Un nuovo H1 conclude la sezione; eventuali note private o proposte editoriali fuori da questa radice vengono ignorate. Per le guide sono ammesse soltanto le immagini originali del sito e diagrammi testuali in blocchi di codice, non copie o collegamenti alle illustrazioni degli autori. Il solo link ammesso nel corpo filtrato è il permalink originale verificato. Il titolo delle schede porta alla fonte originale; il pulsante «Scheda» apre il testo operativo indipendente del sito. La data indicata è quella dell'articolo originale. Il workflow esistente importando Playbooks richiede la connessione Notion «Sito Brus» in sola lettura al nuovo database; non si modifica il token.
 
+## Podcast
+
+La quarta area dell'indice apre `/podcast/` (con la lingua quando prevista). La pagina è un semplice ingresso pubblico ad Ascolta; audio, trascrizioni, titoli degli episodi, credenziali e dati privati non devono essere copiati qui. Nessun iframe, prefetch o accesso API alla raccolta privata. Il link normale apre Ascolta, che applica le proprie autorizzazioni.
+
 ## Timeline a rami delle notizie
 
 Nelle pagine dei temi la linea sta al centro, con un ramo per famiglia (`News.astro`, `NewsTree.astro`, `src/lib/tree.ts`).

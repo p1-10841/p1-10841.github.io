@@ -7,7 +7,7 @@ import { Portrait } from './portrait';
 import { retype, type as write } from './typing';
 
 const menu = document.querySelector<HTMLElement>('.menu')!;
-const index = [...menu.querySelectorAll<HTMLAnchorElement>('li a, .guides')];
+const index = [...menu.querySelectorAll<HTMLAnchorElement>('li a, .branch.single')];
 const links = index.filter((link) => link.dataset.section); // le sezioni di questa pagina
 const sections = links.map((link) => document.getElementById(link.dataset.section!)!);
 const pane = document.querySelector<HTMLElement>('.det')!;
