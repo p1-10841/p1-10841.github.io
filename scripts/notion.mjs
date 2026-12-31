@@ -1,4 +1,4 @@
-// Scarica da Notion tutte le voci, tranne quelle con la casella che le ferma, e ne fa post, una cartella per sezione.
+// Scarica da Notion le voci pubblicabili (publicationGate, in notion-sync.mjs) e ne fa post, una cartella per sezione.
 // Le sezioni stanno in src/data/notion.json; la chiave, di sola lettura, in NOTION_TOKEN.
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
