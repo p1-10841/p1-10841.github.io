@@ -13,7 +13,7 @@ const UUID = /^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i;
 export function publicationGate(section) {
   const { stop, publish, status } = section.properties || {};
   if (publish) {
-    if (stop || !status || !Array.isArray(section.publishStates) || !section.publishStates.length ||
+    if (stop || !status || Object.hasOwn(section, 'only') || !Array.isArray(section.publishStates) || !section.publishStates.length ||
         section.publishStates.some((state) => typeof state !== 'string' || !state)) {
       throw new Error('invalid positive publication gate');
     }

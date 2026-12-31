@@ -64,6 +64,7 @@ test('Playbooks requires both positive approval and publishable status', async (
     await assert.rejects(collect(playbooks, [row(id1, t1, props)]), /unconfirmed/);
   }
   assert.throws(() => publicationGate({ ...playbooks, publishStates: [] }), /invalid/);
+  assert.throws(() => publicationGate({ ...playbooks, only: { property: 'Fornitore', value: 'Anthropic' } }), /invalid positive publication gate/);
 });
 
 test('collects and sorts all pages independent of Notion result order', async () => {
