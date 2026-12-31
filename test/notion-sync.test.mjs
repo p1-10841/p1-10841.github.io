@@ -31,6 +31,26 @@ test('news queries only rows whose stop checkbox is explicitly false', async () 
   await assert.rejects(collect(news, [row(id1, t1, { 'Non pubblicare': { checkbox: true } })]), /unconfirmed/);
 });
 
+test('sections sharing a data source read only the rows with their own value', async () => {
+  const shared = { ...news, only: { property: 'Fornitore', value: 'Anthropic' } };
+  const props = (name) => ({ ...newsProps, Fornitore: { select: name && { name } } });
+  const snapshot = await collectMetadata([shared], async (path, body) => {
+    assert.match(path, /filter_properties=Non\+pubblicare&filter_properties=Fornitore$/);
+    assert.deepEqual(body.filter, { and: [
+      { property: 'Non pubblicare', checkbox: { equals: false } },
+      { property: 'Fornitore', select: { equals: 'Anthropic' } },
+    ] });
+    return page([row(id1, t1, props('Anthropic'))]);
+  });
+  assert.deepEqual(snapshot, [['news', [[id1, t1]]]]);
+  for (const wrong of [props('OpenAI'), props(null), newsProps, { ...props('Anthropic'), 'Non pubblicare': { checkbox: true } }]) {
+    await assert.rejects(collect(shared, [row(id1, t1, wrong)]), /unconfirmed/);
+  }
+  for (const only of [undefined, null, {}, { property: 'Fornitore' }, { property: 'Fornitore', value: '' }, { property: '', value: 'Anthropic' }]) {
+    assert.throws(() => publicationGate({ ...news, only }), /invalid section filter/);
+  }
+});
+
 test('Playbooks requires both positive approval and publishable status', async () => {
   const gate = publicationGate(playbooks);
   assert.deepEqual(gate.filter, { and: [
@@ -44,6 +64,7 @@ test('Playbooks requires both positive approval and publishable status', async (
     await assert.rejects(collect(playbooks, [row(id1, t1, props)]), /unconfirmed/);
   }
   assert.throws(() => publicationGate({ ...playbooks, publishStates: [] }), /invalid/);
+  assert.throws(() => publicationGate({ ...playbooks, only: { property: 'Fornitore', value: 'Anthropic' } }), /invalid positive publication gate/);
 });
 
 test('collects and sorts all pages independent of Notion result order', async () => {

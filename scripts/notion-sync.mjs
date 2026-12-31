@@ -9,11 +9,11 @@ const MARKER = 'public/notion-sync-sha256.txt';
 const SHA256 = /^[a-f0-9]{64}$/;
 const UUID = /^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i;
 
-// Le condizioni rispecchiano l'importatore. Il caso sconosciuto fallisce chiuso.
+// Le condizioni valgono anche per l'importatore. Il caso sconosciuto fallisce chiuso.
 export function publicationGate(section) {
   const { stop, publish, status } = section.properties || {};
   if (publish) {
-    if (stop || !status || !Array.isArray(section.publishStates) || !section.publishStates.length ||
+    if (stop || !status || Object.hasOwn(section, 'only') || !Array.isArray(section.publishStates) || !section.publishStates.length ||
         section.publishStates.some((state) => typeof state !== 'string' || !state)) {
       throw new Error('invalid positive publication gate');
     }
@@ -28,10 +28,17 @@ export function publicationGate(section) {
     };
   }
   if (!stop || status || section.publishStates) throw new Error('invalid publication gate');
+  const open = { property: stop, checkbox: { equals: false } };
+  if (!Object.hasOwn(section, 'only')) {
+    return { columns: [stop], filter: open, accepts: (props) => props?.[stop]?.checkbox === false };
+  }
+  // Più sezioni possono leggere la stessa raccolta: ognuna prende solo le voci con il suo valore.
+  const { property, value } = section.only ?? {};
+  if ([property, value].some((text) => typeof text !== 'string' || !text)) throw new Error('invalid section filter');
   return {
-    columns: [stop],
-    filter: { property: stop, checkbox: { equals: false } },
-    accepts: (props) => props?.[stop]?.checkbox === false,
+    columns: [stop, property],
+    filter: { and: [open, { property, select: { equals: value } }] },
+    accepts: (props) => props?.[stop]?.checkbox === false && props?.[property]?.select?.name === value,
   };
 }
 
