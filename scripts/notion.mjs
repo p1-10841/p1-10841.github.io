@@ -3,6 +3,7 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { primarySource } from '../src/lib/sources.mjs';
+import { publicationGate } from './notion-sync.mjs';
 import { containsPrivateText, escapeHtml, familyOf, firstSentences, publicText, renderBody, slug } from './notion-text.mjs';
 
 const token = process.env.NOTION_TOKEN;
@@ -32,22 +33,20 @@ const playbookReady = (page, section) => page.properties?.[section.properties.pu
 async function chosen(section) {
   const pages = [];
   // Dalla versione 2026-12-01 Notion restituisce solo il titolo, se non si chiedono le altre colonne.
-  const columns = new URLSearchParams(Object.values(section.properties).map((name) => ['filter_properties', name]));
+  const gate = publicationGate(section);
+  const columns = new URLSearchParams([...new Set([...Object.values(section.properties), ...gate.columns])].map((name) => ['filter_properties', name]));
   let start_cursor;
   do {
     const page = await notion(`/data_sources/${section.dataSource}/query?${columns}`, {
-      filter: section.kind === 'guide' ? { and: [
-        { property: section.properties.publish, checkbox: { equals: true } },
-        { or: section.publishStates.map((status) => ({ property: section.properties.status, status: { equals: status } })) },
-      ] } : { property: section.properties.stop, checkbox: { equals: false } },
+      filter: gate.filter,
       page_size: 100,
       ...(start_cursor && { start_cursor }),
     });
     pages.push(...page.results);
     start_cursor = page.has_more ? page.next_cursor : null;
   } while (start_cursor);
-  // Il filtro lo applica Notion; qui si controlla che ogni voce sia davvero senza spunta.
-  if (section.kind !== 'guide' && pages.some((page) => page.properties[section.properties.stop]?.checkbox !== false)) {
+  // Il filtro lo applica Notion; qui si controlla che ogni voce sia davvero senza spunta e di questa sezione.
+  if (section.kind !== 'guide' && pages.some((page) => !gate.accepts(page.properties))) {
     throw new Error('an entry is not confirmed as public');
   }
   return pages;
@@ -116,8 +115,11 @@ for (const section of sections) {
     const date = (page.properties[properties.date]?.date?.start ?? page.properties[properties.dateFallback]?.created_time)?.slice(0, 10);
     const officialSource = properties.source && page.properties[properties.source]?.url;
     const id = text(page.properties[properties.id]);
+    // Una voce copiata da un'altra raccolta porta con sé l'indirizzo che aveva già sul sito.
+    const address = text(page.properties[properties.address]);
+    if (address && !/^[a-f0-9]{24}$/.test(address)) { hold(page, 'has an invalid stable address'); continue; }
     // ID stabile anche se il titolo/URL canonico cambia, senza esporre l'ID Notion.
-    const name = section.provider || guide ? createHash('sha256').update(page.id).digest('hex').slice(0, 24) : slug(id) || slug(page.id);
+    const name = address || (section.provider || guide ? createHash('sha256').update(page.id).digest('hex').slice(0, 24) : slug(id) || slug(page.id));
     if (section.provider) {
       if (!official(officialSource, section)) {
         hold(page, 'lacks a valid source');

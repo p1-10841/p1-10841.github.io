@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { access, cp, mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -358,6 +359,23 @@ globalThis.fetch = async (url, options = {}) => {
         candidate('pbcopiedimage'), candidate('pbsourceonly'),
       ].map(only), has_more: false });
     }
+    if (pathname.includes('99999999-9999')) {
+      // La raccolta unica: tre fornitori insieme, distinti da un campo.
+      const [open, own] = body.filter.and;
+      if (open.property !== 'Non pubblicare' || open.checkbox.equals !== false || own.property !== 'Fornitore') throw new Error('filtro sbagliato');
+      const sources = { Anthropic: 'https://www.anthropic.com/news/', OpenAI: 'https://openai.com/index/', Google: 'https://blog.google/technology/ai/' };
+      const shared = (id, name, address = '') => ({ id, properties: {
+        'Non pubblicare': { checkbox: false }, Fornitore: { select: { name } }, 'Indirizzo stabile': { rich_text: address ? [{ plain_text: address }] : [] },
+        Titolo: { title: [{ plain_text: 'Voce ' + id }] }, 'Data pubblicazione': { date: { start: '2026-12-26' } },
+        'Fonte ufficiale': { url: sources[name] + id }, Riassunto: { rich_text: [{ plain_text: 'Due frasi. Esempio.' }] },
+      }});
+      const all = [
+        shared('anthropic1', 'Anthropic', 'a'.repeat(24)), shared('anthropic2', 'Anthropic'),
+        shared('anthropic3', 'Anthropic', '../fuori'), shared('anthropic4', 'Anthropic', 'a'.repeat(24)),
+        shared('openai1', 'OpenAI', 'b'.repeat(24)), shared('google1', 'Google', 'c'.repeat(24)),
+      ];
+      return Response.json({ results: all.filter((page) => process.env.MIXED || page.properties.Fornitore.select.name === own.select.equals).map(only), has_more: false });
+    }
     if (body.filter.property !== 'Non pubblicare' || body.filter.checkbox.equals !== false) throw new Error('filtro sbagliato');
     if (!pathname.includes('43a9f0fa-2cee-8153-97ea-000bd939095b')) {
       const company = pathname.includes('4429f0fa-2cee-8178') ? 'anthropic' : pathname.includes('4429f0fa-2cee-8162') ? 'openai' : 'google';
@@ -500,6 +518,28 @@ test('Magi importa tre fonti ufficiali e non pubblica le altre, con date e ID st
     assert.doesNotMatch(content, /Non pubblicare il contesto|unofficial\.example|app\.notion\.com/);
     assert.match(stdout, new RegExp('magi-' + provider + ': 1 published'));
   }
+});
+
+test('una raccolta sola per tre fornitori: ognuno nella sua sezione, con l’indirizzo che aveva', async () => {
+  const { cwd, run } = await site();
+  const configPath = join(cwd, 'src/data/notion.json');
+  const config = JSON.parse(await readFile(configPath, 'utf8'));
+  for (const section of config.sections.filter(({ provider }) => provider)) {
+    section.dataSource = '99999999-9999-4999-8999-999999999999';
+    section.only = { property: 'Fornitore', value: section.provider.name };
+    section.properties.address = 'Indirizzo stabile';
+  }
+  await writeFile(configPath, JSON.stringify(config));
+  const { stdout } = await run();
+  const files = (slug) => readdir(join(cwd, 'src/content/posts', slug));
+  const fresh = createHash('sha256').update('anthropic2').digest('hex').slice(0, 24);
+  assert.deepEqual((await files('magi-anthropic')).sort(), [`${'a'.repeat(24)}.md`, `${fresh}.md`].sort());
+  assert.deepEqual(await files('magi-openai'), [`${'b'.repeat(24)}.md`]);
+  assert.deepEqual(await files('magi-google'), [`${'c'.repeat(24)}.md`]);
+  assert.match(stdout, /page anthropic3 has an invalid stable address, not published/);
+  assert.match(stdout, /page anthropic4 lacks a title, a date or its own ID, not published/);
+  assert.doesNotMatch(stdout, /fuori/);
+  await assert.rejects(run({ MIXED: '1' }), /not confirmed as public/);
 });
 
 test('seconda fonte, versione ed etichetta dei rilasci arrivano nel post', async () => {
