@@ -316,7 +316,7 @@ globalThis.fetch = async (url, options = {}) => {
     const asked = [...searchParams.getAll('filter_properties'), ...(searchParams.has('filter_properties') ? [] : ['Titolo'])];
     const only = (page) => ({ ...page, properties: Object.fromEntries(Object.entries(page.properties).filter(([name]) => asked.includes(name))) });
     const body = JSON.parse(options.body);
-    if (pathname.includes('4449f0fa-2cee-812e')) {
+    if (pathname.includes('42f5e074-380f-830d')) {
       assertFilter(body.filter);
       if (process.env.PENDING === 'playbooks') return new Response('', { status: 404 });
       // Il fake restituisce anche righe che l'API dovrebbe scartare:
@@ -376,14 +376,16 @@ globalThis.fetch = async (url, options = {}) => {
       ];
       return Response.json({ results: all.filter((page) => process.env.MIXED || page.properties.Fornitore.select.name === own.select.equals).map(only), has_more: false });
     }
-    if (body.filter.property !== 'Non pubblicare' || body.filter.checkbox.equals !== false) throw new Error('filtro sbagliato');
-    if (!pathname.includes('43a9f0fa-2cee-8153-97ea-000bd939095b')) {
-      const company = pathname.includes('4429f0fa-2cee-8178') ? 'anthropic' : pathname.includes('4429f0fa-2cee-8162') ? 'openai' : 'google';
+    if (pathname.includes('cc35e074-380f-8383')) {
+      const [open, own] = body.filter.and;
+      if (open.property !== 'Non pubblicare' || open.checkbox.equals !== false || own.property !== 'Fornitore') throw new Error('filtro sbagliato');
+      const name = own.select.equals;
+      const company = name.toLowerCase();
       if (process.env.PENDING === company) return new Response('', { status: 404 });
       if (process.env.BROKEN_AI === company) return new Response('', { status: 401 });
       const addr = { anthropic: 'https://www.anthropic.com/news/test', openai: 'https://openai.com/index/test', google: 'https://blog.google/technology/ai/test' }[company];
       const ai = (id, source, stopped = false) => ({ id, properties: {
-        'Non pubblicare': { checkbox: stopped },
+        'Non pubblicare': { checkbox: stopped }, Fornitore: { select: { name } },
         Titolo: { title: [{ plain_text: 'Test ' + company }] },
         'Data pubblicazione': { date: company === 'google' ? null : { start: '2026-12-26' } },
         'Rilevata': { created_time: '2026-12-27T09:00:00Z' },
@@ -391,6 +393,7 @@ globalThis.fetch = async (url, options = {}) => {
       }});
       return Response.json({ results: [only(ai(company+'1', addr)), only(ai(company+'2', 'https://unofficial.example/blog')), only(ai(company+'3', 'https://app.notion.com/p/private'))], has_more: false });
     }
+    if (!pathname.includes('5255e074-380f-82f7') || body.filter.property !== 'Non pubblicare' || body.filter.checkbox.equals !== false) throw new Error('filtro sbagliato');
     const later = [
       page('p2', 'Due', 'CVE-2'), page('p3', 'Tre', 'pixel-brus-1'),
       page('p4', 'Quattro', 'CVE-4'), page('p5', 'Cinque', 'CVE-5'), page('p6', 'Sei', 'CVE-6'),
