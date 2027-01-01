@@ -8,7 +8,7 @@
       "image": "patch",
       "byline": "Scritta da un mio agente.",
       "lang": "it",
-      "dataSource": "43a9f0fa-2cee-8153-97ea-000bd939095b",
+      "dataSource": "5255e074-380f-82f7-8290-87d892860b48",
       "properties": {
         "stop": "Non pubblicare",
         "title": "Titolo",
@@ -67,8 +67,10 @@
       },
       "byline": "Scritta da un mio agente.",
       "lang": "it",
-      "dataSource": "4429f0fa-2cee-8178-9fa9-000b2bf7e51c",
+      "dataSource": "cc35e074-380f-8383-a443-0776d8a5d791",
+      "only": { "property": "Fornitore", "value": "Anthropic" },
       "properties": {
+        "address": "Indirizzo stabile",
         "stop": "Non pubblicare",
         "title": "Titolo",
         "date": "Data pubblicazione",
@@ -133,8 +135,10 @@
       },
       "byline": "Scritta da un mio agente.",
       "lang": "it",
-      "dataSource": "4429f0fa-2cee-8162-b647-000b7fe209b8",
+      "dataSource": "cc35e074-380f-8383-a443-0776d8a5d791",
+      "only": { "property": "Fornitore", "value": "OpenAI" },
       "properties": {
+        "address": "Indirizzo stabile",
         "stop": "Non pubblicare",
         "title": "Titolo",
         "date": "Data pubblicazione",
@@ -196,8 +200,10 @@
       },
       "byline": "Scritta da un mio agente.",
       "lang": "it",
-      "dataSource": "4429f0fa-2cee-814a-8a93-000bc9ec13ae",
+      "dataSource": "cc35e074-380f-8383-a443-0776d8a5d791",
+      "only": { "property": "Fornitore", "value": "Google" },
       "properties": {
+        "address": "Indirizzo stabile",
         "stop": "Non pubblicare",
         "title": "Titolo",
         "date": "Data pubblicazione",
@@ -262,7 +268,8 @@
         "google",
         "google-deepmind",
         "google-gemini",
-        "googleapis"
+        "googleapis",
+        "google-antigravity"
       ]
     },
     {
@@ -274,8 +281,9 @@
       "kind": "guide",
       "byline": "Rielaborazione operativa indipendente.",
       "lang": "it",
-      "dataSource": "4449f0fa-2cee-812e-93a4-000bf7110d3e",
+      "dataSource": "42f5e074-380f-830d-b956-07f779135cc1",
       "properties": {
+        "address": "Indirizzo stabile",
         "publish": "Pubblica",
         "status": "Stato",
         "title": "Titolo",
